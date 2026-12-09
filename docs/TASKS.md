@@ -245,7 +245,10 @@ Only a person can do these, and several block launch.
       rules for minors.
 - [ ] **Choose a transactional email provider.** Needed for notifications,
       password reset and email verification. It processes personal data, so
-      it falls under the same transfer analysis.
+      it falls under the same transfer analysis. Code is built for Resend
+      (D-0073); still to do: confirm Resend's terms and region, verify a
+      sending domain, set `RESEND_API_KEY` and `EMAIL_FROM` in Production,
+      and name the provider in the privacy notice.
 - [ ] **Business details for the legal pages** (skipped on request, 2026-10-10,
       to be done later): the legal or trading name, registered address, a
       contact email, and the governing law. The privacy notice, terms and
@@ -286,6 +289,8 @@ Only a person can do these, and several block launch.
       deletion rules for cases and agent events; legal review of consent wording.
 - [ ] Native Arabic read of `src/components/support/support-copy.ts` and
       `src/components/admin/support/admin-support-copy.ts` (`ar`).
+- [ ] Native Arabic read of the page-title strings: the brand and description in `src/lib/site-metadata.ts` and
+      `metaTitle` in `src/components/home/home-copy.ts` (`ar`).
 - [ ] **Known gaps from the independent review (2026-10-10), not fixed:**
       account deletion will hit CHECKs that require a named decider
       (`ai_agent_approvals`, `knowledge_articles`) while their foreign keys say
@@ -663,8 +668,11 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
       schedule: not written.
 - [ ] Data export and erasure (PDPL): requests are recorded and answered
       (D-0044); a tool that does the erasing and the export is not built
-- [ ] A change-password form, and password reset once there is an email
-      provider. Both must end every other session (`signOutEverywhere`).
+- [ ] A change-password form (signed in). Password reset by email is built
+      (D-0073) and ends every session.
+- [ ] Decide whether an unverified email address should limit anything
+      (D-0073: today nothing is gated on `email_verified_at`).
+- [ ] A per-person opt-out for application notice emails (D-0073).
 - [ ] Native Arabic read of the legal pages, the Privacy requests page and the
       registration consent strings (`legal-copy.ts`, `privacy-copy.ts`,
       `auth-copy.ts`: `agree*`, `termsRequired`, `childNote`)
@@ -1244,6 +1252,14 @@ lived only in the wave reports, so they are copied here.
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be
   replaced with the real catalogue.
+- **Visitor-facing fixes, `daily/ux-polish-1` (2026-12-06), new Arabic for the
+  native read** (both written for the "white Saudi" voice; both use glossary
+  G-45 «الفلاتر», which is still "needs native read"): the sign-in context line
+  shown when the visitor came from the saved-schools page, "سجّل دخولك لعرض
+  المعاهد المحفوظة ومقارنتها." (`src/app/login/login-copy.ts`), and the hint
+  under the sort control while no currency is chosen, "الترتيب حسب السعر يحتاج
+  عملة. اختر عملة من «الفلاتر»." (`results.sortNeedsCurrencyHint` in
+  `src/components/discovery/search-copy.ts`).
 - School-written text (names, descriptions) and the notes on an application are
   shown in the language they were written in; that is by design.
 

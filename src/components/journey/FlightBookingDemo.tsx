@@ -178,9 +178,11 @@ export function FlightBookingDemo({
                 aria-pressed={isSelected}
                 onClick={() => setSelected(flight)}
                 className={cn(
-                  "rounded-control ease-standard w-full border p-3 text-start transition-colors duration-120",
+                  "rounded-control w-full border p-3 text-start",
+                  // Only choosing eases (selection, D-0043); hover is at once,
+                  // so the transition sits on the selected state alone.
                   isSelected
-                    ? "border-accent bg-accent-subtle"
+                    ? "border-accent bg-accent-subtle ease-standard transition-colors duration-120"
                     : "border-line bg-surface hover:bg-surface-sunken",
                 )}
               >

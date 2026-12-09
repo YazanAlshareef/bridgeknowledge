@@ -201,6 +201,15 @@ test.describe("AI Agent Control Room", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "AI Agent Control Room" }),
     ).toBeVisible();
+    // The agent watch (D-0074): one verdict in words, and the way to the detail.
+    const watch = page.getByRole("region", { name: "Is everything running?" });
+    await expect(watch).toBeVisible();
+    await expect(watch).toContainText(
+      /All running|Running, but needs attention|Stopped|Switched off/,
+    );
+    await expect(
+      watch.getByRole("link", { name: "Open the runtime page" }),
+    ).toHaveAttribute("href", "/admin/runtime");
     const directory = page.getByRole("region", { name: "Agents" });
     for (const name of PLANNED) {
       const card = directory.getByRole("listitem").filter({ hasText: name });

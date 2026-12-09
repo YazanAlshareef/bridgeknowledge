@@ -2,21 +2,53 @@ import { Container } from "@/components/ui/container";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { TextLink } from "@/components/ui/text-link";
 import { CITY_PHOTOS } from "@/lib/city-photos";
+import { COUNTRY_PHOTOS } from "@/lib/country-photos";
+import { HERO_PHOTO } from "@/lib/hero-photo";
 import type { Locale } from "@/lib/locale";
 
 import { CREDITS_COPY } from "./credits-copy";
 
 /** "new-york" -> "New York": the slug is the only city name this page needs. */
+const COUNTRY_NAMES: Record<string, string> = {
+  au: "Australia",
+  ca: "Canada",
+  gb: "United Kingdom",
+  ie: "Ireland",
+  mt: "Malta",
+  nz: "New Zealand",
+  us: "United States",
+};
+const LABEL_OVERRIDES: Record<string, string> = { "st-julians": "St Julian's" };
 function cityLabel(slug: string): string {
+  if (LABEL_OVERRIDES[slug]) return LABEL_OVERRIDES[slug];
   return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 /** Every city photograph with its photographer, licence and original. */
 export function CreditsView({ locale }: { locale: Locale }) {
   const copy = CREDITS_COPY[locale];
-  const rows = Object.entries(CITY_PHOTOS).sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
+  const cities = Object.entries(CITY_PHOTOS)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([slug, photo]) => ({
+      slug,
+      photo,
+      label: cityLabel(slug),
+      lang: "en" as const,
+    }));
+  const countries = Object.entries(COUNTRY_PHOTOS)
+    .map(([code, photo]) => ({
+      slug: `country-${code}`,
+      photo,
+      label: COUNTRY_NAMES[code] ?? code.toUpperCase(),
+      lang: "en" as const,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  // The homepage banner is a photograph of London; its row is in the reader's language.
+  const rows = [
+    ...cities,
+    ...countries,
+    { slug: "home-hero", photo: HERO_PHOTO, label: copy.heroRow, lang: locale },
+  ];
 
   return (
     <Container className="py-12 sm:py-16">
@@ -30,13 +62,17 @@ export function CreditsView({ locale }: { locale: Locale }) {
 
       {/* A phone gets one card per photograph; the table starts at `sm`. */}
       <ul className="mt-8 grid gap-3 sm:hidden">
-        {rows.map(([slug, photo]) => (
+        {rows.map(({ slug, photo, label, lang }) => (
           <li
             key={slug}
             className="border-line bg-surface rounded-card shadow-card min-w-0 border p-4"
           >
-            <p className="text-ink font-medium" dir="ltr" lang="en">
-              {cityLabel(slug)}
+            <p
+              className="text-ink font-medium"
+              dir={lang === "en" ? "ltr" : undefined}
+              lang={lang}
+            >
+              {label}
             </p>
             <dl className="mt-2 space-y-1 text-sm break-words">
               <div className="flex justify-between gap-4">
@@ -85,11 +121,11 @@ export function CreditsView({ locale }: { locale: Locale }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(([slug, photo]) => (
+            {rows.map(({ slug, photo, label, lang }) => (
               <tr key={slug} className="border-line border-t">
                 <th scope="row" className="px-4 py-3 text-start font-medium">
-                  <span dir="ltr" lang="en">
-                    {cityLabel(slug)}
+                  <span dir={lang === "en" ? "ltr" : undefined} lang={lang}>
+                    {label}
                   </span>
                 </th>
                 <td className="px-4 py-3" dir="ltr" lang="en">

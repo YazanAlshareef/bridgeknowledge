@@ -69,8 +69,8 @@ export function schoolSections(
   const sections: SchoolSectionId[] = [];
   if (galleryImages(school).length > 0) sections.push("photos");
   sections.push("overview");
-  if (school.courses.length > 0) sections.push("courses");
-  if (school.accommodations.length > 0) sections.push("accommodation");
+  // About is read before the course and price lists: what the school says
+  // about itself comes first.
   if (
     school.summary ||
     school.description ||
@@ -78,6 +78,8 @@ export function schoolSections(
   ) {
     sections.push("about");
   }
+  if (school.courses.length > 0) sections.push("courses");
+  if (school.accommodations.length > 0) sections.push("accommodation");
   return sections;
 }
 

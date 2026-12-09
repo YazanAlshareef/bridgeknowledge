@@ -331,12 +331,12 @@ test.describe("the tabs", () => {
     await visit(page, SEED);
     await expect(tabs(page).getByRole("link")).toHaveText([
       "Overview",
+      "About the school",
       "Courses",
       "Accommodation",
       "Requirements",
       "Accreditation",
       "The city",
-      "About the school",
       "Questions",
     ]);
 
@@ -356,14 +356,32 @@ test.describe("the tabs", () => {
     await expect(tabs(page).getByRole("link")).toHaveText([
       "Photos",
       "Overview",
+      "About the school",
       "Courses",
       "Accommodation",
       "Requirements",
       "Accreditation",
       "The city",
-      "About the school",
       "Questions",
     ]);
+  });
+
+  test("About comes straight after the overview, before courses, and the school's own site is linked from the header", async ({
+    page,
+  }) => {
+    await visit(page, RICH);
+    const ids = await page
+      .locator("main section[id]")
+      .evaluateAll((nodes) => nodes.map((node) => node.id));
+    expect(ids.indexOf("about")).toBe(ids.indexOf("overview") + 1);
+    expect(ids.indexOf("about")).toBeLessThan(ids.indexOf("courses"));
+
+    const link = page
+      .locator("header[data-vt-header]")
+      .getByRole("link", { name: /School's own website/ });
+    await expect(link).toHaveAttribute("href", "https://example.test/rich");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toContainText("(opens in a new tab)");
   });
 
   test("every section is a landmark named by its own h2", async ({ page }) => {
@@ -1982,12 +2000,12 @@ test.describe("school page layout", () => {
     await expect(tabs(page).getByRole("link")).toHaveText([
       "الصور",
       "نظرة عامة",
+      "عن المعهد",
       "الدورات",
       "السكن",
       "الشروط",
       "الاعتمادات",
       "المدينة",
-      "عن المعهد",
       "أسئلة",
     ]);
     const facts = await heroFacts(page);

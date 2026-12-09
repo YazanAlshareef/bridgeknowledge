@@ -14,7 +14,9 @@ import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
+import { VerifyEmailNotice } from "@/components/auth/AccountEmailForms";
 import { currentActor } from "@/lib/current-actor";
+import { AccountEmailService } from "@/server/services/account-email.service";
 import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
 import { AgentLinksService } from "@/server/services/agent-links.service";
@@ -37,6 +39,7 @@ const messagingService = new MessagingService();
 const shortlistService = new ShortlistService();
 const guardianshipService = new GuardianshipService();
 const agentLinksService = new AgentLinksService();
+const accountEmail = new AccountEmailService();
 
 export default async function DashboardPage() {
   const actor = await currentActor();
@@ -51,11 +54,13 @@ export default async function DashboardPage() {
   // claims queue.
   if (user.role === "admin") redirect("/admin/claims");
 
-  const [applications, shortlist, locale] = await Promise.all([
-    applicationService.listForActor(actor),
-    shortlistService.list(actor),
-    currentLocale(),
-  ]);
+  const [applications, shortlist, locale, needsVerification] =
+    await Promise.all([
+      applicationService.listForActor(actor),
+      shortlistService.list(actor),
+      currentLocale(),
+      accountEmail.needsVerification(actor),
+    ]);
   const copy = DASHBOARD_COPY[locale];
   const statusLabel = APPLICATION_STATUS_LABEL[locale].applicant;
   const familyLinks =
@@ -109,6 +114,12 @@ export default async function DashboardPage() {
         <p className="text-ink-muted mt-2 text-base">
           {copy.signedInAs(copy.roles[user.role])}
         </p>
+
+        {needsVerification && (
+          <div className="mt-6">
+            <VerifyEmailNotice locale={locale} />
+          </div>
+        )}
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-12">
           <div className="min-w-0 space-y-12">

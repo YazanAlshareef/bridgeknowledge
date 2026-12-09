@@ -170,4 +170,20 @@ export const ARABIC_NOUNS = {
     many: "دورة",
     singular: "دورة",
   },
+  minute: {
+    one: "دقيقة واحدة",
+    two: "دقيقتان",
+    twoOblique: "دقيقتين",
+    few: "دقائق",
+    many: "دقيقة",
+    singular: "دقيقة",
+  },
+  hour: {
+    one: "ساعة واحدة",
+    two: "ساعتان",
+    twoOblique: "ساعتين",
+    few: "ساعات",
+    many: "ساعة",
+    singular: "ساعة",
+  },
 } satisfies Record<string, ArabicCountForms>;

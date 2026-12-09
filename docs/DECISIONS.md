@@ -8,6 +8,247 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0076 — Restrained scroll reveals and card hover lift (partly replaces D-0043)
+
+**Status:** Accepted. Decided by the co-owner on 2026-12-06 in the project thread: "Yes, restrained scroll reveals:
+photos and section headings ease in once as you scroll, plus card hover lift and photo zoom." Partly supersedes
+D-0043 (items 1 and 2, as set out below); D-0043's body is not edited. Branch `wt/motion`, not yet reviewed (AGENTS.md
+section 13). Numbered 0076 because open PRs on `claude/project-thread-6t6dwo` and `claude/project-thread-amfg1m` already
+use D-0074 and D-0075; renumber whichever merges later.
+
+**Context.** D-0043 (the owner, Oct 2026) deleted the `Reveal` scroll fade and banned hover fades. The co-owner has now
+asked for a small, restrained version of both. D-0045 had already narrowed D-0043 for two scroll-linked effects; this
+record narrows it further.
+
+**Decided.**
+
+1. **One-time reveal.** Section headings (`SectionHeading`), the home city tiles, the home school rows and the `/schools`
+   result cards carry `data-reveal`. Each eases in once as it scrolls into view: `translate` of at most 12px plus
+   `opacity`, 320 ms, `ease-emphasised`. It never replays, and never leaves.
+2. **Never hides what it should not.** The hidden state (`bk-reveal-ready`) is added by script only
+   (`src/components/visual/RevealObserver.tsx`, `reveal.ts`), never by the server or by CSS alone. So with no script, no
+   `IntersectionObserver`, or `prefers-reduced-motion: reduce`, everything is simply there. Only an element wholly below
+   the viewport at scan time is hidden: what is in view at load, or scrolled past, is left alone. The page is scanned
+   again on a path or query change. The hero, forms, admin and the headline mask (D-0034) are not part of this.
+3. **Hover and keyboard-focus lift.** A link card (`.bk-lift`: the school card, the home city tile) rises about 2px
+   (`translate`), and its photo (`.bk-zoom`) scales to about 1.03, 320 ms, `ease-emphasised`, only under
+   `(hover: hover) and (pointer: fine)` and `no-preference`. An arrow icon that ends a link card may nudge 3px along the
+   inline axis (mirrored by `--bk-flip`, 200 ms). Transform only; no shadow is added.
+4. **What stands from D-0043.** A hover colour or border change is still instant (item 2 for colour); no fade on hover.
+   Items 3 (solid header) and 4 (no em dash) are untouched. Item 1 (no `Reveal`) is replaced by this record's rule 1 and
+   2: the old component and its `bk-reveal` CSS stay deleted.
+5. All of D-0034 stands: tokens only, `transform`/`translate`/`scale`/`opacity` only, slide directions through
+   `--bk-flip`. `tests/unit/motion-tokens.test.ts` still scans for raw values.
+
+**Costs.** One small client component and about 40 lines of CSS. A reveal is a script-applied hidden state, which is the
+risk D-0034 guarded against; the position test and the reduced-motion and no-IntersectionObserver exits are covered by
+`tests/unit/reveal.test.ts` and `tests/e2e/motion.spec.ts`.
+
+---
+
+## D-0075 — The admin area gets its own address; the public address does not serve it
+
+**Status:** Proposed on 6 Dec 2026 by Claude Code, branch `claude/project-thread-amfg1m`. The owner asked for "two separate
+links, one for the admins ... and one for the public interface" (also an earlier ask for two Vercel links, customers vs
+staff). Builds on D-0052 (admin sign-in) and D-0053 (access gate); changes neither.
+
+**Decided.**
+
+- One deployment, two host names. `ADMIN_HOST` (server-only, comma-separated, a bare host) names the admin address.
+- On any other host, `/admin` and below render the site's 404 page, and `/api/v1/admin/...` and `/api/v1/admin-auth/...`
+  answer `404 {"error":{"code":"not_found"}}`. Matched on the percent-decoded path.
+- On the admin host: `/` redirects to `/admin/claims`; admin pages, every `/api/` route, build files and files with an
+  extension are served; any other page redirects (307) to the same path on `NEXT_PUBLIC_APP_URL`. Every response is
+  `X-Robots-Tag: noindex, nofollow` and `robots.txt` disallows everything.
+- Unset `ADMIN_HOST` means no split: local, tests and previews behave as before.
+- The public sign-in form hides its "administrator? sign in here" link when the site is split.
+- Applied in `src/proxy.ts` after the access gate and before the CSP and cross-site checks, which still apply on both
+  hosts. The rule itself is pure, in `src/server/http/admin-host.ts`.
+
+**Why not two Vercel projects.** Two projects mean two builds, two sets of secrets and two deploys to keep in step, for
+one codebase and one database. A host rule in the proxy gives the same two links with none of that.
+
+**Not a security boundary.** Both names reach the same deployment, and anyone can send any `Host` header. Admin access is
+still decided by the administrator's session, password and second factor on the server (D-0052, `Actor` checks). The
+split removes the admin sign-in from the public site and keeps it out of search; it does not replace either.
+
+**Consequences.** Admin sessions are host-only cookies, so an admin signs in once more on the new address. A native app
+that calls an admin API must use the admin host. Emails or jobs that link to `/admin/...` must build the link on the admin
+host (none do today).
+
+---
+
+## D-0074 — One agent watch verdict, and a watchdog address for an uptime monitor
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-6t6dwo`. Follows D-0073.
+
+**Context.** The owner asked for a dashboard to watch agents "that are continuously working and not stopping". The
+Control Room (D-0036) and the runtime page (D-0046) already show every figure, but over two pages, and only to someone
+looking at them. Checked on 6 Dec: the GitHub Actions "every 5 minutes" worker schedule ran 11 times between 1 and 6
+December and failed on every run from 24 to 30 November; the Vercel Hobby cron runs once a day. The agents therefore
+cannot work continuously today, and nothing tells anyone when the worker goes quiet.
+
+**Decided.**
+
+- `src/server/domain/agent-watch.ts` turns figures the runtime already records into one level: `ok`, `attention`,
+  `down` or `off`, with the reasons. `down` means the agents are on and the worker has stopped or never run. `off`
+  means `AI_AGENTS_ENABLED` is not true; the other reasons are still listed so the owner sees what would stop them.
+- The Control Room shows the verdict and the reasons first, above the track, and links to the runtime page.
+- `GET /api/v1/agents/watch` answers `{ "status": <level> }` and nothing else, with 503 only for `down`, so an uptime
+  monitor alerts on a stopped worker without anyone watching a screen. It reveals no counts and no reasons, as
+  `/api/v1/health` reveals no detail. It sits behind the access gate like every page; the monitor sends the code while
+  the gate is on.
+- No migration: every figure comes from existing tables.
+
+**Consequences.** One more public address (one word, no detail). The thresholds are the runtime's (15 minutes and 2
+hours, D-0046) plus a 30-minute backlog and a 15-minute schedule grace. The fix for the scheduler itself (an external
+5-minute caller, or Vercel Pro) is an owner choice and is not part of this record.
+
+---
+
+## D-0073 — Transactional email through Resend, behind two environment variables
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-aar442`. Not yet reviewed (AGENTS.md section 13).
+Numbered 0073 because open PRs #76, #78 and #79 already use D-0070, D-0071 and D-0072; renumber whichever merges later.
+
+**Decided.**
+
+- **Provider:** Resend, called with `fetch` (`src/server/email/transport.ts`), no SDK. On when `RESEND_API_KEY` (starts
+  `re_`) and `EMAIL_FROM` are both set; `EMAIL_REPLY_TO` is optional. Read by `emailSettings()` in `src/lib/env.ts`, never
+  by `serverEnv()`, so a missing or mistyped mail setting cannot take the site down.
+- **Without a provider:** development prints each message, link included, to the server console; tests capture it in
+  memory; production sends nothing and prints nothing (a reset link in a log is a credential in a log). The flows still
+  answer, and the configuration job raises a **high** finding (`config:email`) in production.
+- **Sending never throws.** Every email is a side effect of something already done. Routes schedule it with Next's
+  `after()`, so a slow provider never slows a request, and a failure is a security-log line naming the kind of mail,
+  never the recipient.
+- **Links.** A 256-bit random token in the URL **fragment** (`/reset-password#token=…`, `/verify-email#token=…`), so it
+  never reaches a server log or a Referer. Only its SHA-256 is stored, in `email_tokens` (migration 0027). Spent in the
+  same `UPDATE` that checks it is unspent and unexpired. One live link per purpose per account; a new one retires the
+  old. A link is refused if the account's email changed since it was sent. Reset: 60 minutes. Verification: 48 hours. The
+  verification page confirms on a button press, not on load, so a mail scanner opening the link cannot spend it.
+- **Password reset** (`POST /api/v1/auth/password-reset`, then `…/password-reset/confirm`): the same `202` whether or
+  not the address has an account, and the token and email are made after the response, so timing says nothing either.
+  Limited per address (10/hour) and per email (3/hour), both counted for unknown addresses too. Completing it ends every
+  session, retires other reset links, marks the address verified and emails a "your password was changed" notice.
+  Administrators, suspended and deactivated accounts are answered the same and sent nothing: administrators recover out of
+  band (D-0052).
+- **Verification** records `users.email_verified_at`. Registration sends the link. **Nothing is gated on it yet:** sign-in
+  and every feature work unverified, and `users.status` stays `active` (D-0017's gap 1 is narrowed, not closed). Whether
+  an unverified account should lose anything is the owner's call.
+- **Notices:** an application's status changed, and a new message on an application (at most one per person per
+  application per 30 minutes). Recipients are exactly the people `canAccessApplication` lets read it, asked per person,
+  minus whoever made the change, and only at a **verified** address. The email says only that something changed, with a
+  link; never a status, a school, a name or a message.
+
+**Why Resend.** One HTTPS call, per-request idempotency keys, a free tier that covers a pilot, and EU or US regions.
+UNVERIFIED here: their current pricing, region choice and data-processing terms; the owner checks those before a real
+address is used (docs/TASKS.md "Choose a transactional email provider" asks for exactly that review). Swapping provider
+is one file: `transport.ts`.
+
+**Consequences.** Mail processes personal data (an address and the fact of an account) through a third party, so the
+privacy notice needs to name the provider before launch. Notices have no per-person opt-out yet; they are limited to
+service messages about the person's own applications. The sending domain needs SPF and DKIM set up in Resend or mail
+lands in spam.
+
+---
+
+## D-0072 — Server error reporting over Sentry's HTTP API, an external uptime monitor, and a restore check
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-hdp6kx`. Numbered 0072 because open PRs #76 and #78
+use D-0070 and D-0071.
+
+**Decided.**
+
+- **Error reports** go to Sentry when `SENTRY_DSN` is set, and nowhere when it is not. They are sent by a small
+  reporter (`src/server/observability/error-reporter.ts`) that posts one envelope to Sentry's ingest API with `fetch`,
+  not by the `@sentry/nextjs` SDK. Two entry points: Next.js's `onRequestError` hook (`src/instrumentation.ts`: page
+  renders, route handlers, server actions, the proxy) and `withErrorHandling` (API routes, which catch their own errors
+  and so never reach the hook; reported for unhandled throws and `AppError("internal")` only).
+- **What is sent is fixed in code and tested:** error type, message through `redactText`, stack frames, method, path
+  without query or fragment, route pattern, Next's `digest`, environment and commit. No headers, cookies, body, query
+  string or user. A Drizzle query error is replaced by "database query failed" and its Postgres code, and its cause chain
+  is not followed (the driver error can repeat the values). 30 reports a minute per instance; 2-second timeout; never
+  throws.
+- **Browser errors are not reported** for now.
+- **Uptime** is an external monitor on `/api/v1/health` sending the access code as HTTP Basic credentials. The health
+  route stays behind the gate (D-0053) and no new exemption is added.
+- **Backups:** `docs/BACKUP_RESTORE.md` is the runbook; `pnpm db:restore-check` reads a database in a READ ONLY
+  transaction (counts and dates only) and judges whether it is a usable copy, optionally against an earlier reading.
+
+**Why not the SDK.** It wraps `next.config.ts`, adds client bundles that the nonce-based CSP would have to allow, uploads
+source maps with an auth token at build time, and collects request data by default that `docs/SECURITY.md` keeps out of
+logs. The server-side need is one HTTP call whose payload this project controls. Revisit when browser errors or
+performance tracing are wanted; superseding this record then is expected.
+
+**Why not exempt `/api/v1/health` from the gate.** It would be the first public route while the site is private, and its
+body includes catalogue counts. Monitors can send credentials.
+
+**Consequences.** No new dependency. Stack frames point at compiled `.next` chunks, not source lines, because no source
+maps are uploaded; the route pattern and the message are usually enough. Errors thrown in the browser stay invisible
+until a later decision. The owner must create the Sentry project, set `SENTRY_DSN` and set up the monitor
+(`docs/MONITORING.md`); the Neon console restore steps are documented from Neon's docs and proved only by the owner's
+first drill.
+
+---
+
+## D-0071 — Open the site to the public and to search engines before the legal rows are done
+
+**Status:** Accepted on 6 Dec 2026 by the owner, who chose it on a decision card after being told the readiness list in
+`docs/MVP_READINESS.md` part B says to wait. Supersedes, for timing only, the rule in D-0053 and part B that the gate and
+the noindex switch stay on until every row in part B is done. The mechanism of D-0053 is unchanged.
+
+**Decided.**
+
+- Once the custom domain is live and the database role passwords have been rotated, Production gets
+  `SITE_ACCESS_GATE=off` and `SITE_INDEXING=on` (exact values), with `NEXT_PUBLIC_APP_URL` set to the custom domain, and
+  is redeployed. The redeploy is required: the `X-Robots-Tag` header is read in `next.config.ts` at build time, and
+  `NEXT_PUBLIC_APP_URL` is inlined into the build.
+- No code changes. Both switches stay environment variables, so closing the site again is the reverse change plus a
+  redeploy.
+
+**Costs and accepted risks.** The public will see what part B still lists as not done: privacy notice, terms and cookie
+pages that are drafts not yet reviewed by a lawyer, no legal entity behind them, school prices shown without signed
+contracts, an interface not yet read by a native Arabic speaker, no email (no password reset), and no error or uptime
+monitoring. Search engines will index the pages as they are. The owner accepted these on 6 Dec 2026. The Gemini agents
+stay off; this decision does not turn them on, and no real student text goes to a provider until its own rows are done.
+
+---
+
+## D-0070 — The homepage hero may carry a photograph, under conditions
+
+**Status:** Proposed on 21 Nov 2026 by Builder, branch `daily/hero-photo`, at the owner's direction.
+
+**Supersedes** only one rule in `docs/design/V2_DIRECTION.md` (Shared rules, Hero): "Photo of the city appears in
+destination tiles, not behind the headline." Everything else in that document stands, including the photo policy tiers.
+
+**Decided.**
+
+- The hero may have a real photograph behind the headline and the search form. Today it is `Thames at sunrise, London.jpg`
+  by Pierre Blaché, CC0 1.0, from Wikimedia Commons, recorded in `src/lib/hero-photo.ts`.
+- Conditions, all of which stay true for any later photograph:
+  1. Real only: an open-licence photograph (CC0, CC BY or CC BY-SA, enforced by `tests/unit/hero-photo.test.tsx`) or one
+     the owner supplies. Never an illustration, a render or a generated image presented as a photograph.
+  2. Honest on its face: a visible label that says what it is ("Photo of London, UK"), and a visible credit that links to
+     `/photo-credits`, where the photograph is listed with its licence. A CC0 photograph needs neither by law; we show both
+     anyway.
+  3. Readable text: the photograph sits under a `hero-scrim` tint (`--bk-hero-scrim`, a value for each colour mode).
+     Its opacity is set so band text keeps 4.5:1 over the brightest possible pixel, pure white, measured in
+     `tests/unit/hero-photo.test.tsx`. A change to the scrim, the band text colours or the opacity that breaks the measure
+     fails the build.
+  4. Replaceable by the owner: swapping it is two webp files in `public/photos/hero` (1280 and 1920 wide, at most 250 KB
+     each) and one edit to `src/lib/hero-photo.ts`.
+  5. Cheap and stable: the photograph is preloaded, fills the band (it adds no layout and cannot shift the page), and the
+     dark `bg-band` colour shows underneath while it loads.
+- The Arabic alt text and label are awaiting a native read.
+
+**Consequences.** The hero no longer draws the two glows; the photograph replaces them. The faint contour lines stay on
+top of the photograph. The scrim
+hides most of the photograph on purpose, so it reads as a tinted picture, not as a bright one. A brighter look needs a
+darker photograph or a re-measured scrim, not a lower opacity alone.
+
+---
+
 ## D-0069 — `lowestPriceMinor` means the cheapest ladder rate, not the list price
 
 **Status:** Proposed on 11 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Records the API consequence of D-0068.
@@ -1518,7 +1759,8 @@ details, not yet given), a retention schedule, and a legal review. All are on
 ## D-0043 — No scroll-reveal and no hover fades; solid header
 
 **Status:** Accepted. Supersedes the scroll-reveal part of D-0034 (items on
-`Reveal`); the rest of D-0034 stands.
+`Reveal`); the rest of D-0034 stands. Partly superseded by D-0076 (restrained scroll reveals and
+card hover lift).
 **Date:** 2026-10-10
 
 ### Decision
