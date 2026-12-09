@@ -33,7 +33,7 @@ import {
 } from "@/server/db/schema";
 import type { Database } from "@/server/db/client";
 
-const COUNTRIES = [
+export const COUNTRIES = [
   {
     code: "gb",
     nameEn: "United Kingdom",
