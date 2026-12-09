@@ -827,6 +827,17 @@ html.bk-vt-results::view-transition-new(root) {
 }
 
 /*
+ * The hook waits only for the panel's own exit (use-modal-dialog.ts reads the
+ * dialog's computed duration), so a backdrop that fades slower than its panel
+ * is cut off by close(). A Dialog's exit is `fast`; a Sheet's is `base`, which
+ * is the backdrop's own, so only the Dialog needs this. In this stylesheet
+ * because its rules are unlayered and beat a `duration-*` utility.
+ */
+.bk-overlay-fast[data-closing]::backdrop {
+  transition-duration: var(--bk-duration-fast);
+}
+
+/*
  * Restrained scroll reveals and card lift (D-0076, partly replacing D-0043).
  * `RevealObserver` adds `bk-reveal-ready` to a `[data-reveal]` element that is
  * below the fold, and `bk-reveal-in` when it scrolls into view: it eases up 12px
