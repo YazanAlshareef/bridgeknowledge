@@ -8,17 +8,33 @@ import type { Locale } from "@/lib/locale";
 
 import { CREDITS_COPY } from "./credits-copy";
 
-/** "new-york" -> "New York": the slug is the only city name this page needs. */
-const COUNTRY_NAMES: Record<string, string> = {
+/**
+ * English country names for the credits table, keyed by lower-case ISO code.
+ * A test checks that every destination country in the seed and the merged
+ * catalogue has an entry here.
+ */
+export const COUNTRY_NAMES: Record<string, string> = {
   au: "Australia",
   ca: "Canada",
   gb: "United Kingdom",
   ie: "Ireland",
   mt: "Malta",
   nz: "New Zealand",
+  sa: "Saudi Arabia",
   us: "United States",
 };
 const LABEL_OVERRIDES: Record<string, string> = { "st-julians": "St Julian's" };
+
+/**
+ * A code with no entry in COUNTRY_NAMES falls back to the upper-case ISO code
+ * ("NZ"), which is still correct and still identifies the row; the unit test
+ * is what stops that fallback being reached for a real destination.
+ */
+export function countryLabel(code: string): string {
+  return COUNTRY_NAMES[code] ?? code.toUpperCase();
+}
+
+/** "new-york" -> "New York": the slug is the only city name this page needs. */
 function cityLabel(slug: string): string {
   if (LABEL_OVERRIDES[slug]) return LABEL_OVERRIDES[slug];
   return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -39,7 +55,7 @@ export function CreditsView({ locale }: { locale: Locale }) {
     .map(([code, photo]) => ({
       slug: `country-${code}`,
       photo,
-      label: COUNTRY_NAMES[code] ?? code.toUpperCase(),
+      label: countryLabel(code),
       lang: "en" as const,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
