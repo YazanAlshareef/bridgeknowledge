@@ -185,24 +185,24 @@
   --bk-surface-sunken: #f3ebda;
 
   /* Text */
-  --bk-ink: #12201f;
-  --bk-ink-muted: #4d5c59;
+  --bk-ink: #1c1618;
+  --bk-ink-muted: #5a4f53;
 
   /* Hairlines: decorative separators, not measured. */
   --bk-line: #e6dcc6;
   --bk-line-strong: #d3c6a8;
   /* The boundary of a form control. 3:1 on paper, surface and sunken. */
-  --bk-control-border: #7a7f70;
+  --bk-control-border: #7a7074;
 
-  /* Cobalt accent: primary action, selection, focus, links. */
-  --bk-accent: #0b6b64;
-  --bk-accent-hover: #08524d;
+  /* Oxblood accent: primary action, selection, focus, links. */
+  --bk-accent: #8f2d3a;
+  --bk-accent-hover: #741f2c;
   --bk-accent-ink: #ffffff;
-  --bk-accent-subtle: #ddf1ee;
-  --bk-selection: #9bd3c9;
-  --bk-selection-ink: #12201f;
+  --bk-accent-subtle: #f6e4e4;
+  --bk-selection: #e8b9bd;
+  --bk-selection-ink: #1c1618;
   /* The accent at 18%: what a tap on a phone flashes. Not text, not measured. */
-  --bk-tap-highlight: #0b6b642e;
+  --bk-tap-highlight: #8f2d3a2e;
 
   /*
    * What ::selection paints, as a reference like --bk-focus below: the page
@@ -215,28 +215,28 @@
   /*
    * The focus ring. A reference, not a colour: accent by default, and
    * band-accent inside a band (see .bg-band / .bk-band / [data-band] below),
-   * because cobalt on the ink band is only 2.7:1 in light mode.
+   * because the oxblood accent on the ink band is only 2.7:1 in light mode.
    */
   --bk-focus: var(--bk-accent);
 
   /* Ink bands — dark in both modes. */
-  --bk-band: #0a2e2c;
+  --bk-band: #1a1416;
   --bk-band-ink: #fbf6ec;
-  --bk-band-muted: #a9c4c0;
-  --bk-band-line: #1f4744;
+  --bk-band-muted: #c9bdbf;
+  --bk-band-line: #3a2e31;
   --bk-band-accent: #f2b84b;
   /* The tint over the hero photograph (D-0070). Darker than the band so a
      modest opacity keeps band text at 4.5:1 over even a white pixel
      (tests/unit/hero-photo.test.tsx). */
-  --bk-hero-scrim: #061f1d;
+  --bk-hero-scrim: #120d0f;
 
   /* Status */
   --bk-success: #157347;
   --bk-warning: #8a5a00;
-  --bk-danger: #b42318;
+  --bk-danger: #b3380a;
   --bk-success-subtle: #e3f4ea;
   --bk-warning-subtle: #fbefd3;
-  --bk-danger-subtle: #fde8e5;
+  --bk-danger-subtle: #fdece4;
 
   /* Spacing scale, in rem. Keep layout on these steps. */
   --bk-space-1: 0.25rem;
@@ -265,40 +265,40 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bk-paper: #0a1413;
-    --bk-surface: #182b29;
-    --bk-surface-sunken: #111f1e;
+    --bk-paper: #110d0f;
+    --bk-surface: #2a2024;
+    --bk-surface-sunken: #1b1517;
 
     --bk-ink: #f3eee2;
-    --bk-ink-muted: #a8b8b4;
+    --bk-ink-muted: #b5a9ac;
 
-    --bk-line: #213432;
-    --bk-line-strong: #2f4744;
-    --bk-control-border: #667a75;
+    --bk-line: #3a2d32;
+    --bk-line-strong: #4a3a40;
+    --bk-control-border: #9a8a8f;
 
     /* In dark mode the accent is LIGHT, so the label on it has to be dark. */
-    --bk-accent: #5cd6c9;
-    --bk-accent-hover: #7fe3d8;
-    --bk-accent-ink: #06201e;
-    --bk-accent-subtle: #0f3a37;
-    --bk-selection: #1f5a54;
+    --bk-accent: #e8909c;
+    --bk-accent-hover: #f2a9b2;
+    --bk-accent-ink: #1a0a0d;
+    --bk-accent-subtle: #3a1a20;
+    --bk-selection: #5a2630;
     --bk-selection-ink: #f3eee2;
-    --bk-tap-highlight: #5cd6c92e;
+    --bk-tap-highlight: #e8909c2e;
 
     /* Bands stay dark; declared anyway so every colour has a dark value. */
-    --bk-band: #144640;
+    --bk-band: #3f2f35;
     --bk-band-ink: #f3eee2;
-    --bk-band-muted: #a9c4c0;
-    --bk-band-line: #2b5652;
+    --bk-band-muted: #c9bdbf;
+    --bk-band-line: #54424a;
     --bk-band-accent: #f2b84b;
-    --bk-hero-scrim: #04201e;
+    --bk-hero-scrim: #0e0a0c;
 
     --bk-success: #5bd08f;
     --bk-warning: #f2c063;
-    --bk-danger: #ff8a80;
+    --bk-danger: #ff8a4d;
     --bk-success-subtle: #12301f;
     --bk-warning-subtle: #33260a;
-    --bk-danger-subtle: #3a1512;
+    --bk-danger-subtle: #3a1a10;
 
     --bk-shadow-overlay:
       0 8px 24px -8px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.35);
@@ -1029,8 +1029,9 @@ html.bk-vt-results::view-transition-new(root) {
 
 /*
  * v2 additions (docs/design/V2_DIRECTION.md). New tokens beside the Ink & Paper
- * set: a second, warm accent, four gradients and a card elevation. These
- * defaults harmonise with the cobalt palette; src/app/theme-v2.css overrides
+ * set: a second, warm accent and a card elevation (the gradients were removed,
+ * D-0077). These defaults harmonise with the Ink and oxblood palette;
+ * src/app/theme-v2.css overrides
  * them (and the base set) for the two preview palettes. Kept in blocks after
  * the originals so tokens.ts and the sync test are untouched.
  */
@@ -1039,35 +1040,14 @@ html.bk-vt-results::view-transition-new(root) {
   --bk-accent-2-ink: #2a1700;
   --bk-accent-2-strong: #8a4b00;
   --bk-accent-2-subtle: #fdebc8;
-  --bk-grad-hero: linear-gradient(
-    135deg,
-    #0a2e2c 0%,
-    #0b3f3b 55%,
-    #0d514c 100%
-  );
-  --bk-grad-warm: linear-gradient(135deg, #fdebc8 0%, #f9d58f 100%);
-  --bk-grad-cool: linear-gradient(135deg, #ddf1ee 0%, #b8e3dc 100%);
-  --bk-grad-soft: linear-gradient(180deg, #fbf6ec 0%, #f3ebda 100%);
-  --bk-grad-tile-1: linear-gradient(135deg, #0a2e2c 0%, #0b3f3b 100%);
-  --bk-grad-tile-2: linear-gradient(135deg, #2b1c04 0%, #4a2f07 100%);
-  --bk-grad-tile-3: linear-gradient(135deg, #0a2e2c 0%, #0c3f4d 100%);
   --bk-shadow-card:
-    0 1px 2px rgb(18 32 31 / 0.06), 0 8px 20px -10px rgb(11 107 100 / 0.22);
+    0 1px 2px rgb(26 20 22 / 0.06), 0 8px 20px -10px rgb(26 20 22 / 0.18);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bk-accent-2: #f2b84b;
     --bk-accent-2-strong: #f2b84b;
     --bk-accent-2-subtle: #3a2808;
-    --bk-grad-hero: linear-gradient(
-      135deg,
-      #0f3532 0%,
-      #10443f 55%,
-      #12544e 100%
-    );
-    --bk-grad-warm: linear-gradient(135deg, #3a2808 0%, #54390c 100%);
-    --bk-grad-cool: linear-gradient(135deg, #0f3a37 0%, #14524d 100%);
-    --bk-grad-soft: linear-gradient(180deg, #0a1413 0%, #0d1918 100%);
     --bk-shadow-card:
       0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
   }
@@ -1079,27 +1059,6 @@ html.bk-vt-results::view-transition-new(root) {
   --color-accent-2-subtle: var(--bk-accent-2-subtle);
   --shadow-card: var(--bk-shadow-card);
 }
-@utility bg-grad-hero {
-  background-image: var(--bk-grad-hero);
-}
-@utility bg-grad-warm {
-  background-image: var(--bk-grad-warm);
-}
-@utility bg-grad-cool {
-  background-image: var(--bk-grad-cool);
-}
-@utility bg-grad-soft {
-  background-image: var(--bk-grad-soft);
-}
-@utility bg-grad-tile-1 {
-  background-image: var(--bk-grad-tile-1);
-}
-@utility bg-grad-tile-2 {
-  background-image: var(--bk-grad-tile-2);
-}
-@utility bg-grad-tile-3 {
-  background-image: var(--bk-grad-tile-3);
-}
 
 /*
  * Department colours for the admin pages (v2, P4): one dot or edge per
@@ -1108,7 +1067,7 @@ html.bk-vt-results::view-transition-new(root) {
  * tests/unit/theme-v2-contrast.test.ts.
  */
 :root {
-  --bk-dept-sales: #0b6b64;
+  --bk-dept-sales: #4a6572;
   --bk-dept-marketing: #c2570c;
   --bk-dept-finance: #1f7a3a;
   --bk-dept-support: #7a3fb0;
@@ -1117,7 +1076,7 @@ html.bk-vt-results::view-transition-new(root) {
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bk-dept-sales: #5cd6c9;
+    --bk-dept-sales: #9fc0d0;
     --bk-dept-marketing: #f2a25b;
     --bk-dept-finance: #6fd48a;
     --bk-dept-support: #c79bf0;

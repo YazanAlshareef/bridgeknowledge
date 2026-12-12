@@ -8,6 +8,39 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0077 — Palette C "Ink and oxblood" replaces the teal palette; gradients removed
+
+**Status:** Accepted on the co-owner's instruction, 2026-12-12 (the owner's sign-off is pending and may change the
+palette). Partly supersedes the palette parts of D-0001 and D-0016, and the palette record near D-0030 (the cobalt
+accent and its ink bands), which are replaced for palette purposes only; their typography, structure and rules stand.
+The teal and gradient tokens are removed. No other part of D-0030 changes.
+
+**Context.** The co-owner said the site is green and looks generated. The audit in `docs/design/REDESIGN_PLAN.md`
+traced it to palette A "Majlis" (teal `#0B6B64` on sand) laid on as diagonal teal gradients (`--bk-grad-hero`, the
+three tile gradients) over a hero with one photo. Palette C was option C in that plan.
+
+**Decided.**
+
+1. **Palette C.** Light: accent oxblood `#8F2D3A` (7.49:1 on paper, 8.06:1 white on it), ink band `#1A1416`,
+   warm paper `#FBF6EC` kept, saffron `band-accent` kept. Dark values are chosen, not inverted: accent `#E8909C`
+   (6.69:1 on the dark surface), paper `#110D0F`, band lifted to `#3F2F35` (1.53:1 above paper, D-0033).
+2. **Danger stays distinct from the accent.** Danger moves from red `#B42318` to burnt orange `#B3380A` (dark
+   `#FF8A4D`). Danger is also never colour alone: it always has an icon or a word.
+3. **Gradients removed.** `--bk-grad-hero`, `-warm`, `-cool`, `-soft` and `-tile-1..3`, and their `bg-grad-*`
+   utilities, are deleted from `globals.css`. The home hero, the school and course headers become a flat `bg-band`;
+   `CityCard` is a flat band with its photo, or the flat band alone when there is none. No gradient is added in their
+   place. `theme-v2.css` (the `?theme=b` preview) is untouched and is deleted in the cleanup PR.
+4. **Cards are flat.** The resting `shadow-card` is dropped from `Card` (the comment said no shadow; the code used
+   one) and `--bk-shadow-card` is a neutral ink shadow, not teal-tinted.
+
+**Not decided.** The photo-led hero, scroll-linked background and animation proposals in the redesign plan are separate
+records. The department colour dots are unchanged.
+
+**Consequences.** Every surface changes colour at once; no component carries a hex. Contrast is measured in both modes
+by `design-tokens-contrast.test.ts`. If the owner rejects C, a new record replaces it; this one is not edited.
+
+---
+
 ## D-0076 — Restrained scroll reveals and card hover lift (partly replaces D-0043)
 
 **Status:** Accepted. Decided by the co-owner on 2026-12-06 in the project thread: "Yes, restrained scroll reveals:
