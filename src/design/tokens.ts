@@ -96,11 +96,11 @@ export const space = {
 export const shadow = {
   overlay: {
     light:
-      "0 8px 24px -8px rgb(14 17 22 / 0.18), 0 2px 6px -2px rgb(14 17 22 / 0.1)",
+      "0 8px 24px -8px rgb(18 32 31 / 0.18), 0 2px 6px -2px rgb(18 32 31 / 0.1)",
     dark: "0 8px 24px -8px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.35)",
   },
   sheet: {
-    light: "0 -12px 40px -12px rgb(14 17 22 / 0.28)",
+    light: "0 -12px 40px -12px rgb(18 32 31 / 0.28)",
     dark: "0 -12px 40px -12px rgb(0 0 0 / 0.6)",
   },
 } as const;
