@@ -79,6 +79,8 @@ export interface HomeCopy {
 
   journeyTitle: string;
   journeyLead: string;
+  /** The link under the journey band that credits its background photographs. */
+  backdropCredit: string;
   stages: Record<JourneyStage, JourneyStageCopy>;
 
   ctaTitle: string;
@@ -162,6 +164,8 @@ export const HOME_COPY = {
       "Once you submit, your application goes to that school's own dashboard. They review it and move it forward themselves.",
 
     journeyTitle: "What happens after you choose",
+    backdropCredit:
+      "Background photos: Oxford, Toronto and Sydney. See the photo credits.",
     journeyLead:
       "The part most families find hardest is everything between the offer and the first day of class. These are the stages Bridge Knowledge keeps track of for you.",
     stages: JOURNEY_STAGE_COPY.en,
@@ -248,6 +252,8 @@ export const HOME_COPY = {
       "بعد ما ترسل طلبك، يوصل مباشرة للوحة المعهد، وهم اللي يراجعونه وينقلونه للخطوة التالية.",
 
     journeyTitle: "الخطوات بعد ما تختار معهدك",
+    backdropCredit:
+      "صور الخلفية: أكسفورد وتورونتو وسيدني. اطلع على حقوق الصور.",
     journeyLead:
       "أصعب جزء على أغلب العوائل هو كل ما بين عرض القبول وأول يوم دراسة. هذه هي المراحل التي تتابعها معك بريدج نولدج.",
     stages: JOURNEY_STAGE_COPY.ar,

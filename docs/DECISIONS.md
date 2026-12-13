@@ -8,6 +8,37 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0078 — A scroll-linked background image on the home page (partly extends D-0076)
+
+**Status:** Accepted on the co-owner's instruction (2026-12-13), owner sign-off pending. Branch
+`design/scroll-background`, not yet reviewed (AGENTS.md section 13). Extends D-0076; it does not reverse it.
+
+**Context.** The co-owner asked: "Have a background picture that changes when you scroll down. Add animations." D-0076
+allowed restrained, one-time reveals and card lift but nothing that follows the scroll position.
+
+**Decided.**
+
+1. **One band, three photographs.** The journey band on the home page ("What happens after you choose") has three city
+   photographs behind it (Oxford, Toronto, Sydney, from `CITY_PHOTOS`, already credited on `/photo-credits`). As the
+   visitor scrolls through the band the active photograph changes, in three equal slices of the band's scroll.
+2. **A crossfade, nothing else.** The change is `opacity` only, three times `--bk-duration-slow`, `--bk-ease-standard`.
+   No parallax, no scale, no scroll-jacking, no autoplay, no 3D (D-0034 stands). The scroll listener is passive, runs in
+   `requestAnimationFrame` and sets one attribute.
+3. **Always a complete page.** The server renders every photograph with the first showing. With no script, or under
+   `prefers-reduced-motion: reduce`, nothing is attached and the first photograph is simply there.
+4. **Readable.** A `bg-hero-scrim` token layer (opacity 90%) sits over the stack; `tests/unit/scroll-backdrop.test.tsx`
+   measures band text over the brightest possible pixel in both colour modes, at least 4.5:1. No gradient (D-0077).
+5. **Fast.** The photographs are lazy, `sizes="100vw"`, already webp, below the fold; the hero keeps the one
+   high-priority image. The images are decorative (`alt=""`, hidden from assistive technology) and the band carries a
+   credit link.
+6. **Reveals.** The city tiles and school rows already carry the D-0076 reveal; no new reveal is added.
+
+**Consequences.** One small client component (`ScrollBackdrop`) and one pure module (`scroll-backdrop.ts`). Extra
+photographs must be CC0, CC BY or CC BY-SA and credited. If the owner rejects this, delete `JourneyBackdrop` and its
+CSS; nothing else depends on it.
+
+---
+
 ## D-0077 — Palette C "Ink and oxblood" replaces the teal palette; gradients removed
 
 **Status:** Accepted on the co-owner's instruction, 2026-12-12 (the owner's sign-off is pending and may change the
