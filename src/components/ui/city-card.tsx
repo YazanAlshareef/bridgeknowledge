@@ -41,14 +41,6 @@ const COPY: Record<
   },
 };
 
-/** The colour of a tile (v2): one of three dark gradients, fixed by the seed so a city never changes colour. */
-const TILE_GRADIENTS = ["bg-grad-tile-1", "bg-grad-tile-2", "bg-grad-tile-3"];
-function tileIndex(seed: string): number {
-  let hash = 0;
-  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return hash % TILE_GRADIENTS.length;
-}
-
 /**
  * `card` is for a card in a list: a 21:9 strip above the details on a phone
  * and a 4:3 tile beside them from `md`, at tile type size. One element, so the
@@ -97,7 +89,6 @@ export function CityCard({
       data-band
       className={cn(
         "bg-band border-band-line rounded-card shadow-card relative isolate grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden border",
-        TILE_GRADIENTS[tileIndex(seed)],
         className,
       )}
     >

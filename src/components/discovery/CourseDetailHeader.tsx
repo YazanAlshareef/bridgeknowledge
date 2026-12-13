@@ -145,7 +145,7 @@ export function CourseDetailHeader({
     <header
       dir={direction(locale)}
       lang={locale}
-      className="bg-band bg-grad-hero text-band-ink"
+      className="bg-band text-band-ink"
     >
       <Container className="py-6 sm:py-8">
         <Breadcrumbs items={trail} locale={locale} tone="band" />

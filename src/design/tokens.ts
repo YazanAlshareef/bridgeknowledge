@@ -19,56 +19,56 @@
 /** Every colour has a deliberately chosen value in both modes. */
 export const color = {
   // Surfaces
-  paper: { light: "#FBF6EC", dark: "#0A1413" }, // page background
-  surface: { light: "#FFFFFF", dark: "#182B29" }, // cards
-  "surface-sunken": { light: "#F3EBDA", dark: "#111F1E" },
+  paper: { light: "#FBF6EC", dark: "#110d0f" }, // page background
+  surface: { light: "#FFFFFF", dark: "#2a2024" }, // cards
+  "surface-sunken": { light: "#F3EBDA", dark: "#1B1517" },
 
   // Text
-  ink: { light: "#12201F", dark: "#F3EEE2" },
-  "ink-muted": { light: "#4D5C59", dark: "#A8B8B4" },
+  ink: { light: "#1C1618", dark: "#F3EEE2" },
+  "ink-muted": { light: "#5A4F53", dark: "#B5A9AC" },
 
   // Hairlines. `line` and `line-strong` are DECORATIVE separators (a divider,
   // a card edge, a table rule) and are not measured. The boundary of a form
   // control is not decorative: it is the only thing that says "type here", so
   // it has its own token, `control-border`, held to 3:1 against paper, surface
   // and surface-sunken in both modes (WCAG 1.4.11).
-  line: { light: "#E6DCC6", dark: "#213432" },
-  "line-strong": { light: "#D3C6A8", dark: "#2F4744" },
-  "control-border": { light: "#7A7F70", dark: "#667A75" },
+  line: { light: "#E6DCC6", dark: "#3a2d32" },
+  "line-strong": { light: "#D3C6A8", dark: "#4a3a40" },
+  "control-border": { light: "#7A7074", dark: "#9A8A8F" },
 
-  // Cobalt: primary action, selection, focus and links. One per screen.
-  accent: { light: "#0B6B64", dark: "#5CD6C9" },
-  "accent-hover": { light: "#08524D", dark: "#7FE3D8" },
-  "accent-ink": { light: "#FFFFFF", dark: "#06201E" }, // text on accent
-  "accent-subtle": { light: "#DDF1EE", dark: "#0F3A37" },
-  // Selected text (::selection): a mid cobalt tint, seen against paper, a card
+  // Oxblood: primary action, selection, focus and links. One per screen.
+  accent: { light: "#8F2D3A", dark: "#E8909C" },
+  "accent-hover": { light: "#741F2C", dark: "#F2A9B2" },
+  "accent-ink": { light: "#FFFFFF", dark: "#1A0A0D" }, // text on accent
+  "accent-subtle": { light: "#F6E4E4", dark: "#3A1A20" },
+  // Selected text (::selection): a mid oxblood tint, seen against paper, a card
   // and a sunken area, with `ink` text AA on it (D-0055). On an ink band the
   // selection is band-accent with band text, wired in globals.css.
-  selection: { light: "#9BD3C9", dark: "#1F5A54" },
-  "selection-ink": { light: "#12201F", dark: "#F3EEE2" }, // text while selected
+  selection: { light: "#E8B9BD", dark: "#5A2630" },
+  "selection-ink": { light: "#1C1618", dark: "#F3EEE2" }, // text while selected
   // The accent at 18% alpha (0x2E): the flash of a tap on a phone. Not text.
-  "tap-highlight": { light: "#0B6B642E", dark: "#5CD6C92E" },
+  "tap-highlight": { light: "#8F2D3A2E", dark: "#E8909C2E" },
 
   // Ink bands (hero, journey, footer) are dark in BOTH modes. In dark mode the
   // band is LIFTED above the page (1.37:1 against paper, D-0033): the page is
   // already near-black, and a band darker than it (1.04:1) vanished.
-  band: { light: "#0A2E2C", dark: "#144640" },
+  band: { light: "#1A1416", dark: "#3f2f35" },
   "band-ink": { light: "#FBF6EC", dark: "#F3EEE2" }, // text on band
-  "band-muted": { light: "#A9C4C0", dark: "#A9C4C0" },
-  "band-line": { light: "#1F4744", dark: "#2B5652" },
+  "band-muted": { light: "#C9BDBF", dark: "#C9BDBF" },
+  "band-line": { light: "#3A2E31", dark: "#54424a" },
   "band-accent": { light: "#F2B84B", dark: "#F2B84B" }, // links and focus ring on a band
   // The tint over the hero photograph (D-0070): darker than the band, so a
   // modest opacity keeps band text at 4.5:1 over a white pixel
   // (tests/unit/hero-photo.test.tsx).
-  "hero-scrim": { light: "#061F1D", dark: "#04201E" },
+  "hero-scrim": { light: "#120D0F", dark: "#0E0A0C" },
 
   // Status. The -subtle tints are backgrounds; `ink` must be AA on them.
   success: { light: "#157347", dark: "#5BD08F" },
   warning: { light: "#8A5A00", dark: "#F2C063" },
-  danger: { light: "#B42318", dark: "#FF8A80" },
+  danger: { light: "#B3380A", dark: "#FF8A4D" },
   "success-subtle": { light: "#E3F4EA", dark: "#12301F" },
   "warning-subtle": { light: "#FBEFD3", dark: "#33260A" },
-  "danger-subtle": { light: "#FDE8E5", dark: "#3A1512" },
+  "danger-subtle": { light: "#FDECE4", dark: "#3A1A10" },
 } as const;
 
 export const radius = {
