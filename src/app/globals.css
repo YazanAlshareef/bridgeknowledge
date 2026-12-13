@@ -883,8 +883,7 @@ html.bk-vt-results::view-transition-new(root) {
 
 .bk-backdrop[data-active="0"] .bk-backdrop-slide[data-slide="0"],
 .bk-backdrop[data-active="1"] .bk-backdrop-slide[data-slide="1"],
-.bk-backdrop[data-active="2"] .bk-backdrop-slide[data-slide="2"],
-.bk-backdrop[data-active="3"] .bk-backdrop-slide[data-slide="3"] {
+.bk-backdrop[data-active="2"] .bk-backdrop-slide[data-slide="2"] {
   opacity: 1;
 }
 

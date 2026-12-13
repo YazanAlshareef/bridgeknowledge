@@ -46,19 +46,36 @@ describe("activeIndex", () => {
 function fakeEnv(reduced: boolean) {
   let scroll: () => void = () => {};
   const unlisten = vi.fn();
+  let queue: (() => void)[] = [];
+  let scheduled = 0;
   const env: BackdropEnv = {
     reducedMotion: () => reduced,
     viewportHeight: () => 800,
     frame: (cb) => {
-      cb();
-      return () => {};
+      scheduled += 1;
+      queue.push(cb);
+      return () => {
+        queue = queue.filter((f) => f !== cb);
+      };
     },
     listen: (cb) => {
       scroll = cb;
       return unlisten;
     },
   };
-  return { env, scroll: () => scroll(), unlisten };
+  const flush = () => {
+    const run = queue;
+    queue = [];
+    run.forEach((f) => f());
+  };
+  return {
+    env,
+    scroll: () => scroll(),
+    unlisten,
+    flush,
+    scheduled: () => scheduled,
+    queued: () => queue.length,
+  };
 }
 
 function fakeSection(top: number, height = 1000) {
@@ -81,20 +98,53 @@ function fakeTarget() {
 
 describe("linkBackdrop", () => {
   it("follows the scroll and cleans up", () => {
-    const { env, scroll, unlisten } = fakeEnv(false);
+    const { env, scroll, unlisten, flush } = fakeEnv(false);
     const { section, state } = fakeSection(800);
     const { target, attrs } = fakeTarget();
     const stop = linkBackdrop(section, target, 3, env);
+    flush();
     expect(attrs.get("data-active")).toBe("0");
     state.top = -100;
     scroll();
+    flush();
     expect(attrs.get("data-active")).toBe("1");
     state.top = -900;
     scroll();
+    flush();
     expect(attrs.get("data-active")).toBe("2");
     stop();
     expect(unlisten).toHaveBeenCalled();
     expect(attrs.has("data-active")).toBe(false);
+  });
+
+  it("coalesces many scroll events in one frame into one update", () => {
+    const { env, scroll, flush, scheduled, queued } = fakeEnv(false);
+    const { section, state } = fakeSection(800);
+    const { target, attrs } = fakeTarget();
+    linkBackdrop(section, target, 3, env);
+    flush();
+    const before = scheduled();
+    state.top = -900;
+    scroll();
+    scroll();
+    scroll();
+    expect(scheduled() - before).toBe(1);
+    expect(queued()).toBe(1);
+    expect(attrs.get("data-active")).toBe("0");
+    flush();
+    expect(attrs.get("data-active")).toBe("2");
+    scroll();
+    expect(scheduled() - before).toBe(2);
+  });
+
+  it("cancels a pending frame when stopped", () => {
+    const { env, queued } = fakeEnv(false);
+    const { section } = fakeSection(800);
+    const { target } = fakeTarget();
+    const stop = linkBackdrop(section, target, 3, env);
+    expect(queued()).toBe(1);
+    stop();
+    expect(queued()).toBe(0);
   });
 
   it("does nothing under reduced motion: the static first photograph stays", () => {
@@ -129,6 +179,19 @@ describe("the journey backdrop", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toMatch(/fetchpriority="high"/i);
     expect(html).not.toMatch(/data-active/);
+  });
+});
+
+describe("the backdrop stylesheet", () => {
+  const CSS = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf-8");
+  it("shows the first slide by default, before any script runs", () => {
+    expect(CSS).toMatch(
+      /\.bk-backdrop-slide\[data-slide="0"\]\s*\{\s*opacity:\s*1;/,
+    );
+  });
+  it("has a selector for exactly the three slides", () => {
+    expect(CSS).not.toContain('data-active="3"');
+    expect(CSS).toContain('data-active="2"');
   });
 });
 
