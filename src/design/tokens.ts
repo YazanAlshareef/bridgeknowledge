@@ -72,9 +72,9 @@ export const color = {
 } as const;
 
 export const radius = {
-  control: "0.625rem", // 10px — inputs, buttons
-  card: "1rem", // 16px
-  panel: "1.5rem", // 24px — large surfaces
+  control: "0.375rem", // 6px — inputs, buttons
+  card: "0.5rem", // 8px
+  panel: "0.75rem", // 12px — large surfaces
   pill: "9999px",
 } as const;
 

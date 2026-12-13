@@ -46,7 +46,7 @@ export function SectionHeading({
       {lead && (
         <p
           className={cn(
-            "mt-4 text-base leading-relaxed",
+            "mt-4 max-w-prose text-base leading-relaxed text-pretty",
             onBand ? "text-band-muted" : "text-ink-muted",
           )}
         >
