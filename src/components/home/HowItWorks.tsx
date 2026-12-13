@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { Container } from "@/components/ui/container";
 import type { Locale } from "@/lib/locale";
 import { JOURNEY_STAGES } from "@/server/domain/enums";
 
+import { JourneyBackdrop } from "./JourneyBackdrop";
 import { HOME_COPY } from "./home-copy";
 import { SectionHeading } from "./section-heading";
 
@@ -26,8 +29,9 @@ export function HowItWorks({ locale }: { locale: Locale }) {
   return (
     <section
       aria-labelledby="journey-heading"
-      className="bg-band text-band-ink"
+      className="bg-band text-band-ink relative isolate overflow-hidden"
     >
+      <JourneyBackdrop />
       <Container className="py-16 sm:py-24">
         <SectionHeading
           id="journey-heading"
@@ -57,6 +61,15 @@ export function HowItWorks({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ol>
+
+        <p className="text-band-muted mt-10 text-xs leading-relaxed">
+          <Link
+            href="/photo-credits"
+            className="hover:text-band-ink underline underline-offset-4"
+          >
+            {copy.backdropCredit}
+          </Link>
+        </p>
       </Container>
     </section>
   );

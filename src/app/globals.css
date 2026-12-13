@@ -862,6 +862,38 @@ html.bk-vt-results::view-transition-new(root) {
   }
 }
 
+/*
+ * A scroll-linked background (D-0078). `ScrollBackdrop` sets `data-active` (an
+ * index) on `.bk-backdrop` as its band is scrolled; the matching slide shows
+ * and the rest hide. With no script, or under reduced motion, `data-active` is
+ * never set, so the first slide shows and nothing moves. The fade is opacity
+ * only, three times the slow token, so the swap reads as a slow dissolve.
+ */
+.bk-backdrop-slide {
+  opacity: 0;
+}
+
+.bk-backdrop-slide[data-slide="0"] {
+  opacity: 1;
+}
+
+.bk-backdrop[data-active] .bk-backdrop-slide {
+  opacity: 0;
+}
+
+.bk-backdrop[data-active="0"] .bk-backdrop-slide[data-slide="0"],
+.bk-backdrop[data-active="1"] .bk-backdrop-slide[data-slide="1"],
+.bk-backdrop[data-active="2"] .bk-backdrop-slide[data-slide="2"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bk-backdrop-slide {
+    transition: opacity calc(var(--bk-duration-slow) * 3)
+      var(--bk-ease-standard);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .bk-lift {
     transition: translate var(--bk-duration-slow) var(--bk-ease-emphasised);

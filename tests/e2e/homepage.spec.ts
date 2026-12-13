@@ -1339,3 +1339,60 @@ test.describe("form fields on a phone", () => {
     await context.close();
   });
 });
+
+test.describe("scroll-linked background (D-0078)", () => {
+  test("the journey band has its photographs and the first one shows", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const band = page.getByRole("region", {
+      name: /what happens after you choose/i,
+    });
+    const slides = band.locator(".bk-backdrop-slide");
+    await expect(slides).toHaveCount(3);
+    await band.scrollIntoViewIfNeeded();
+    await expect(slides.nth(0)).toHaveCSS("opacity", "1");
+    await expect(slides.nth(1)).toHaveCSS("opacity", "0");
+    await expect(band.getByRole("listitem")).toHaveCount(9);
+  });
+
+  test("scrolling through the band changes the photograph", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const band = page.getByRole("region", {
+      name: /what happens after you choose/i,
+    });
+    await band.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + rect.bottom - 200);
+    });
+    const backdrop = band.locator(".bk-backdrop");
+    await expect(backdrop).toHaveAttribute("data-active", "2");
+  });
+
+  test("under reduced motion the first photograph stays", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/`);
+    const band = page.getByRole("region", {
+      name: /what happens after you choose/i,
+    });
+    await band.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      window.scrollTo(0, window.scrollY + rect.bottom - 200);
+    });
+    await expect(band.locator(".bk-backdrop")).not.toHaveAttribute(
+      "data-active",
+      /.*/,
+    );
+    await expect(band.locator(".bk-backdrop-slide").nth(0)).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    await context.close();
+  });
+});
