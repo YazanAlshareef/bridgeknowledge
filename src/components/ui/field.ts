@@ -25,12 +25,12 @@
  * both did).
  */
 export const FIELD_BASE_CLASS =
-  "border-control-border bg-surface text-ink placeholder:text-ink-muted focus:border-accent aria-invalid:border-danger disabled:bg-surface-sunken disabled:opacity-70 rounded-control border text-base transition-colors duration-120 ease-standard sm:text-sm";
+  "border-control-border bg-surface text-ink placeholder:text-ink-muted focus:border-accent aria-invalid:border-danger aria-invalid:shadow-[inset_0_0_0_1px_var(--bk-danger)] disabled:bg-surface-sunken disabled:opacity-70 rounded-control border text-base transition-colors duration-120 ease-standard sm:text-sm";
 
 /** The usual field: full width, standard padding. */
-export const FIELD_CLASS = `${FIELD_BASE_CLASS} w-full px-3 py-2`;
+export const FIELD_CLASS = `${FIELD_BASE_CLASS} w-full px-3.5 py-2.5`;
 
-export const LABEL_CLASS = "text-ink mb-1 block text-sm font-medium";
+export const LABEL_CLASS = "text-ink mb-1.5 block text-sm font-semibold";
 
 /** Helper text under a field. Linked to the field by `aria-describedby`. */
 export const HINT_CLASS = "text-ink-muted mt-1 block text-sm";

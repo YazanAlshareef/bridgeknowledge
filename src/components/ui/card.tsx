@@ -19,13 +19,13 @@ export const CARD_TEXT_CLASS =
   "relative z-10 w-fit max-w-full cursor-text select-text";
 
 /**
- * A surface on the page: `surface` fill, a hairline, `rounded-card`, and NO
- * shadow. Elevation is reserved for things that float (overlays, sheets);
- * a static card is separated by its border. Give it no fixed height, so the
+ * A surface on the page: `surface` fill, a hairline, `rounded-card`, and the
+ * one resting shadow (`shadow-card`, a 1px hairline of depth, D-0078).
+ * Larger elevation is reserved for things that float (overlays, sheets). Give it no fixed height, so the
  * same card can grow when Arabic runs longer than English.
  *
- * `interactive` is for a card that leads somewhere: the border darkens on
- * hover.
+ * `interactive` is for a card that leads somewhere: the border darkens and
+ * the card lifts on hover.
  *
  * Whole-card link pattern: keep ONE real link (the title) and stretch its hit
  * area over the card with a pseudo-element, instead of wrapping the card in
@@ -58,8 +58,8 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "border-line bg-surface rounded-card relative border",
-        interactive && "hover:border-accent",
+        "border-line bg-surface rounded-card shadow-card relative border",
+        interactive && "hover:border-line-strong hover:shadow-overlay",
         className,
       )}
       {...rest}

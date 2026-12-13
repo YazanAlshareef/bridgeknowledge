@@ -182,18 +182,18 @@ Stay on the scale's steps rather than inventing intermediate values.
 
 ### Radius
 
-`--bk-radius-control` (0.625rem) → `rounded-control`, for inputs and buttons.
-`--bk-radius-card` (1rem) → `rounded-card`, for cards.
-`--bk-radius-panel` (1.5rem) → `rounded-panel`, for large surfaces.
+`--bk-radius-control` (0.375rem) → `rounded-control`, for inputs and buttons.
+`--bk-radius-card` (0.625rem) → `rounded-card`, for cards.
+`--bk-radius-panel` (0.875rem) → `rounded-panel`, for large surfaces.
 Pills use `rounded-full`.
 
 ### Shadow
 
-Two only, both for things that float above the page: `--bk-shadow-overlay` →
+One resting shadow, `--bk-shadow-card` → `shadow-card` (`Card`, D-0078), and two for things that float above the page: `--bk-shadow-overlay` →
 `shadow-overlay` (popover, dropdown, dialog) and `--bk-shadow-sheet` →
-`shadow-sheet` (bottom sheet). A static card gets a border, not a shadow.
+`shadow-sheet` (bottom sheet). Nothing else static gets one.
 
-**v2 (proposal, `docs/design/V2_DIRECTION.md`):** `shadow-card` is a neutral lift (`--bk-shadow-card`) that `Card` does not use at rest. The gradients were removed (D-0077); bands are flat `bg-band`. `accent-2` (a warm second accent) is for highlights that are not actions.
+**v2 (proposal, `docs/design/V2_DIRECTION.md`):** `shadow-card` is a neutral lift (`--bk-shadow-card`) (now used by `Card` at rest, D-0078). The gradients were removed (D-0077); bands are flat `bg-band`. `accent-2` (a warm second accent) is for highlights that are not actions.
 
 ### Type
 
@@ -213,15 +213,15 @@ real Arabic coverage. Any future change of typeface must keep both properties.
 `html[lang="ar"]` scales the root to 106.25% because Plex Sans Arabic sets
 smaller than the Latin face.
 
-| Utility        | Size                           | Line height | Tracking |
-| -------------- | ------------------------------ | ----------- | -------- |
-| `text-display` | `clamp(2.25rem, 6vw, 5.5rem)`  | 1.02        | -0.03em  |
-| `text-h1`      | `clamp(2rem, 4vw, 2.5rem)`     | 1.1         | -0.02em  |
-| `text-h2`      | `clamp(1.625rem, 3vw, 2rem)`   | 1.15        | -0.015em |
-| `text-h3`      | 1.375rem                       | 1.3         |          |
-| body           | 1rem                           | 1.6         |          |
-| `text-sm`      | 0.875rem                       | 1.5         |          |
-| `text-eyebrow` | 0.75rem, weight 600, uppercase | 1rem        | 0.08em   |
+| Utility        | Size                                | Line height | Tracking |
+| -------------- | ----------------------------------- | ----------- | -------- |
+| `text-display` | `clamp(2.25rem, 6vw, 5.5rem)`       | 1.02        | -0.03em  |
+| `text-h1`      | `clamp(2rem, 4vw, 2.5rem)`          | 1.1         | -0.02em  |
+| `text-h2`      | `clamp(1.625rem, 3vw, 2rem)`        | 1.15        | -0.015em |
+| `text-h3`      | 1.375rem                            | 1.3         |          |
+| body           | 1rem                                | 1.6         |          |
+| `text-sm`      | 0.875rem                            | 1.5         |          |
+| `text-eyebrow` | 0.875rem, weight 600, sentence case | 1.25rem     | 0        |
 
 `tabular-nums` is applied per element (prices), not globally.
 

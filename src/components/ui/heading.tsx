@@ -67,8 +67,9 @@ const EYEBROW_TONES = {
 } as const;
 
 /**
- * The small tracked label above a heading. Uppercase applies to Latin text
- * only: Arabic has no case, and forcing it is at best a no-op.
+ * The small label above a heading, in sentence case (D-0078). It was
+ * uppercase and tracked, and repeated on every section it read as a template;
+ * set like ordinary text it reads as a caption, and Arabic needs no special case.
  */
 export function Eyebrow({
   children,
@@ -82,7 +83,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "text-eyebrow font-semibold uppercase rtl:tracking-normal rtl:normal-case",
+        "text-eyebrow font-semibold",
         EYEBROW_TONES[tone],
         className,
       )}

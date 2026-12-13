@@ -59,7 +59,7 @@ export function Input({
             id={id}
             className={cn(
               FIELD_BASE_CLASS,
-              "h-11 w-full ps-3 pe-28",
+              "h-11 w-full ps-3.5 pe-28",
               className,
             )}
             {...fieldAria(id, hint, error, describedByProp)}
@@ -71,7 +71,7 @@ export function Input({
       ) : (
         <input
           id={id}
-          className={cn(FIELD_BASE_CLASS, "h-11 w-full px-3", className)}
+          className={cn(FIELD_BASE_CLASS, "h-11 w-full px-3.5", className)}
           {...fieldAria(id, hint, error, describedByProp)}
           {...(invalid && !error ? { "aria-invalid": true } : {})}
           {...rest}

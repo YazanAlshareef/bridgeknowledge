@@ -72,9 +72,9 @@ export const color = {
 } as const;
 
 export const radius = {
-  control: "0.625rem", // 10px — inputs, buttons
-  card: "1rem", // 16px
-  panel: "1.5rem", // 24px — large surfaces
+  control: "0.375rem", // 6px — inputs, buttons, chips
+  card: "0.625rem", // 10px
+  panel: "0.875rem", // 14px — large surfaces
   pill: "9999px",
 } as const;
 
@@ -89,11 +89,15 @@ export const space = {
 } as const;
 
 /**
- * Only two shadows exist, and both mean "floats above the page": an overlay
+ * One resting shadow exists (card), and two more that mean "floats above the page": an overlay
  * (popover, dropdown, dialog) and a sheet (bottom sheet). Nothing static gets
  * one.
  */
 export const shadow = {
+  card: {
+    light: "0 1px 2px rgb(28 22 24 / 0.06)",
+    dark: "0 1px 2px rgb(0 0 0 / 0.35)",
+  },
   overlay: {
     light:
       "0 8px 24px -8px rgb(18 32 31 / 0.18), 0 2px 6px -2px rgb(18 32 31 / 0.1)",
@@ -121,26 +125,26 @@ export const type = {
   scale: {
     display: {
       size: "clamp(2.25rem, 6vw, 5.5rem)",
-      lineHeight: "1.02",
-      tracking: "-0.03em",
+      lineHeight: "1",
+      tracking: "-0.035em",
     },
     h1: {
       size: "clamp(2rem, 4vw, 2.5rem)",
-      lineHeight: "1.1",
-      tracking: "-0.02em",
+      lineHeight: "1.08",
+      tracking: "-0.025em",
     },
     h2: {
       size: "clamp(1.625rem, 3vw, 2rem)",
-      lineHeight: "1.15",
-      tracking: "-0.015em",
+      lineHeight: "1.12",
+      tracking: "-0.02em",
     },
-    h3: { size: "1.375rem", lineHeight: "1.3" },
+    h3: { size: "1.375rem", lineHeight: "1.25", tracking: "-0.01em" },
     body: { size: "1rem", lineHeight: "1.6" },
     small: { size: "0.875rem", lineHeight: "1.5" },
     eyebrow: {
-      size: "0.75rem",
-      lineHeight: "1rem",
-      tracking: "0.08em",
+      size: "0.875rem",
+      lineHeight: "1.25rem",
+      tracking: "0em",
       weight: 600,
     },
   },

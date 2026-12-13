@@ -113,7 +113,7 @@ describe("Button", () => {
   it("keeps the old buttonClassName call shape working", () => {
     const secondary = buttonClassName("secondary");
     expect(typeof secondary).toBe("string");
-    expect(secondary).toContain("border-line-strong");
+    expect(secondary).toContain("border-ink");
     expect(secondary).toContain("bg-surface");
     expect(secondary).toContain("rounded-control");
     expect(secondary).toContain("h-11");
@@ -545,9 +545,9 @@ describe("Heading, Badge, Card", () => {
     );
     expect(card).toMatch(/^<article /);
     expect(card).toContain("bg-surface");
-    expect(card).toContain("hover:border-accent");
-    // v2: flat at rest: no shadow of any kind (D-0077), the border carries it.
-    expect(card).not.toContain("shadow-");
-    expect(card).not.toContain("shadow-overlay");
+    expect(card).toContain("hover:border-line-strong");
+    // D-0078: one hairline resting shadow, and nothing heavier at rest.
+    expect(card).toContain("shadow-card");
+    expect(card).not.toMatch(/(?<!hover:)shadow-(overlay|sheet)/);
   });
 });

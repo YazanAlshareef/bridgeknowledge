@@ -281,7 +281,7 @@ describe("HeaderCta", () => {
   it("is outlined on the homepage, where the hero's search is the primary action", () => {
     const html = render(<HeaderCta>Create account</HeaderCta>);
     expect(html).toContain('href="/register"');
-    expect(html).toContain("border-line-strong");
+    expect(html).toContain("border-ink");
     expect(html).not.toContain("bg-accent");
   });
 
