@@ -399,7 +399,7 @@ test.describe("public homepage", () => {
             return [style.outlineStyle, style.outlineColor];
           }),
         )
-        .toEqual(["solid", "rgb(11, 107, 100)"]);
+        .toEqual(["solid", "rgb(143, 45, 58)"]);
     await expectAccentRing();
 
     // The Arrow key picks the first country without opening the list.
@@ -865,7 +865,7 @@ test.describe("public homepage", () => {
         name: `${second.nameEn}, ${plural(second.schoolCount)}`,
       })
       .evaluate((el) => getComputedStyle(el).borderTopColor);
-    expect(border).toBe("rgb(122, 127, 112)");
+    expect(border).toBe("rgb(122, 112, 116)");
 
     // A city tile's link is named for the city, not for its illustration.
     await page.goto(`/?destination=${first.code}`);

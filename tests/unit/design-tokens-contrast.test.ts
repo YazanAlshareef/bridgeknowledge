@@ -362,3 +362,48 @@ describe("design token contrast", () => {
     ).toEqual([]);
   });
 });
+
+describe("palette C, Ink and oxblood (D-0077)", () => {
+  it("light accent is oxblood with the measured contrast", () => {
+    expect(light["--bk-accent"].toLowerCase()).toBe("#8f2d3a");
+    expect(contrast(light["--bk-accent"], light["--bk-paper"])).toBeGreaterThan(
+      7.4,
+    );
+    expect(
+      contrast(light["--bk-accent-ink"], light["--bk-accent"]),
+    ).toBeGreaterThan(8);
+  });
+  it("dark accent reaches 4.5:1 on every dark surface", () => {
+    for (const s of ["--bk-paper", "--bk-surface", "--bk-surface-sunken"]) {
+      expect(contrast(dark["--bk-accent"], dark[s])).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  });
+  it("the ink band is near-black and the teal is gone", () => {
+    expect(light["--bk-band"].toLowerCase()).toBe("#1a1416");
+    expect(CSS).not.toMatch(/--bk-grad-/);
+    expect(CSS).not.toMatch(/#0b6b64|#0a2e2c/i);
+  });
+  for (const mode of ["light", "dark"] as const) {
+    it(`${mode}: danger is visibly a different colour from the accent`, () => {
+      const t = mode === "light" ? light : dark;
+      const hue = (h: string) => {
+        const [r, g, b] = [1, 3, 5].map(
+          (i) => parseInt(h.slice(i, i + 2), 16) / 255,
+        );
+        const max = Math.max(r, g, b);
+        const d = max - Math.min(r, g, b);
+        const deg =
+          max === r
+            ? ((g - b) / d) * 60
+            : max === g
+              ? ((b - r) / d) * 60 + 120
+              : ((r - g) / d) * 60 + 240;
+        return (deg + 360) % 360;
+      };
+      const gap = Math.abs(hue(t["--bk-accent"]) - hue(t["--bk-danger"]));
+      expect(Math.min(gap, 360 - gap)).toBeGreaterThanOrEqual(15);
+    });
+  }
+});

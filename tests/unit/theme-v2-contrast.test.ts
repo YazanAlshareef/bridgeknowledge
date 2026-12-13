@@ -129,16 +129,14 @@ function gradientStops(theme: "b" | "base", mode: "light" | "dark") {
   return out;
 }
 
-for (const theme of ["base", "b"] as const) {
+// The base palette has no gradients any more (D-0077); only the ?theme=b
+// preview still declares them.
+for (const theme of ["b"] as const) {
   for (const mode of ["light", "dark"] as const) {
     describe(`band gradients, ${theme} ${mode}`, () => {
-      const t = theme === "base" ? null : palette(theme, mode);
-      const ink = t
-        ? t["--bk-band-ink"]
-        : color["band-ink"][mode].toLowerCase();
-      const muted = t
-        ? t["--bk-band-muted"]
-        : color["band-muted"][mode].toLowerCase();
+      const t = palette(theme, mode);
+      const ink = t["--bk-band-ink"];
+      const muted = t["--bk-band-muted"];
       const stops = gradientStops(theme, mode);
       it("declares the hero gradient", () => {
         expect(stops["--bk-grad-hero"]?.length).toBeGreaterThanOrEqual(2);
