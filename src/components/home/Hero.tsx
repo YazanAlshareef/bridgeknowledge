@@ -29,7 +29,7 @@ import { HOME_COPY } from "./home-copy";
  * brightest possible photo pixel. The photograph is described (`alt`),
  * labelled on its face and credited with a link to the photo credits page.
  * `fill` means it takes no layout of its own, so it cannot shift the page, and
- * it is preloaded because it is the largest paint. `bg-band bg-grad-hero`
+ * it is preloaded because it is the largest paint. `bg-band`
  * stays underneath as the colour shown while it loads.
  *
  * "Study English abroad" stays in the English headline: end-to-end tests find
@@ -71,7 +71,7 @@ export function Hero({
   });
 
   return (
-    <section className="bg-band bg-grad-hero text-band-ink relative isolate overflow-hidden">
+    <section className="bg-band text-band-ink relative isolate overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- the optimiser is bypassed on purpose (heroLoader) */}
       <img {...image} alt={image.alt} />
       <div

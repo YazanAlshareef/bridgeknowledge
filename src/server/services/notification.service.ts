@@ -46,6 +46,20 @@ interface Recipient {
   preferredLocale: string;
 }
 
+/**
+ * Runs `send` for every item at once and waits for all of them to settle.
+ * A rejection is counted, never rethrown, so one failure cannot stop the
+ * rest from being sent. Exported for tests.
+ */
+export async function sendEachIndependently<T>(
+  items: readonly T[],
+  send: (item: T) => Promise<unknown>,
+): Promise<{ handed: number; failed: number }> {
+  const outcomes = await Promise.allSettled(items.map((item) => send(item)));
+  const handed = outcomes.filter((o) => o.status === "fulfilled").length;
+  return { handed, failed: outcomes.length - handed };
+}
+
 export class NotificationService {
   async applicationStatusChanged(
     applicationId: string,
@@ -73,8 +87,10 @@ export class NotificationService {
         `/applications/${applicationId}`,
         publicEnv.NEXT_PUBLIC_APP_URL,
       ).toString();
-      let handed = 0;
-
+      // Decide who is due a notice first (the throttle is per person), then
+      // send to all of them at once: one slow or failing transport call must
+      // not hold up, or silently drop, the notices to everyone else.
+      const due: Recipient[] = [];
       for (const recipient of recipients) {
         if (kind === "message") {
           // A busy thread is one email, not one per message.
@@ -91,15 +107,24 @@ export class NotificationService {
             continue;
           }
         }
-        const locale = recipient.preferredLocale === "ar" ? "ar" : "en";
-        await sendEmail({
-          to: recipient.email,
-          kind: kind === "status" ? "application_updated" : "new_message",
-          ...(kind === "status"
-            ? applicationUpdatedEmail(locale, url)
-            : newMessageEmail(locale, url)),
-        });
-        handed += 1;
+        due.push(recipient);
+      }
+
+      const { handed, failed } = await sendEachIndependently(
+        due,
+        (recipient) => {
+          const locale = recipient.preferredLocale === "ar" ? "ar" : "en";
+          return sendEmail({
+            to: recipient.email,
+            kind: kind === "status" ? "application_updated" : "new_message",
+            ...(kind === "status"
+              ? applicationUpdatedEmail(locale, url)
+              : newMessageEmail(locale, url)),
+          });
+        },
+      );
+      if (failed > 0) {
+        logSecurityEvent("email_send_failed", { reason: `notice:${kind}` });
       }
       return handed;
     } catch {

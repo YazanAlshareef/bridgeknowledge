@@ -546,8 +546,8 @@ describe("Heading, Badge, Card", () => {
     expect(card).toMatch(/^<article /);
     expect(card).toContain("bg-surface");
     expect(card).toContain("hover:border-accent");
-    // v2: a soft tinted lift, from the card-shadow token (not the overlay shadows).
-    expect(card).toContain("shadow-card");
+    // v2: flat at rest: no shadow of any kind (D-0077), the border carries it.
+    expect(card).not.toContain("shadow-");
     expect(card).not.toContain("shadow-overlay");
   });
 });

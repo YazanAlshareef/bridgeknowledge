@@ -110,7 +110,7 @@ describe("CityCard with and without a photo", () => {
   });
 
   it("keeps the illustration for a city with no photo", () => {
-    const html = render("galway");
+    const html = render("hamilton");
     expect(html).not.toContain("<img");
     expect(html).toContain("Illustration");
   });

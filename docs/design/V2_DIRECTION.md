@@ -1,6 +1,6 @@
 # Design v2 direction (branch `claude/design-v2`)
 
-Status: **the owner chose palette A "Majlis" (1 Nov).** A is now the base look in `globals.css` and `src/design/tokens.ts`, with its contrast measured by `design-tokens-contrast.test.ts`; B survives only behind `?theme=b` until the owner says they never want it.
+Status: **palette A "Majlis" (owner, 1 Nov) has been replaced by palette C "Ink and oxblood" on the co-owner's instruction (D-0077, owner sign-off pending), and the gradients are removed.** C is the base look in `globals.css` and `src/design/tokens.ts`, with its contrast measured by `design-tokens-contrast.test.ts`; B survives only behind `?theme=b` until the owner says they never want it.
 
 Original status: proposal for the owner to choose by looking. Not a decision record;
 once chosen, the winner is written up as a new D-number and the loser and the
