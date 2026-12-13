@@ -247,9 +247,9 @@
   --bk-space-8: 2rem;
   --bk-space-12: 3rem;
 
-  --bk-radius-control: 0.625rem;
-  --bk-radius-card: 1rem;
-  --bk-radius-panel: 1.5rem;
+  --bk-radius-control: 0.375rem;
+  --bk-radius-card: 0.5rem;
+  --bk-radius-panel: 0.75rem;
 
   /* Only two shadows: things that float above the page. */
   --bk-shadow-overlay:
@@ -1040,16 +1040,15 @@ html.bk-vt-results::view-transition-new(root) {
   --bk-accent-2-ink: #2a1700;
   --bk-accent-2-strong: #8a4b00;
   --bk-accent-2-subtle: #fdebc8;
-  --bk-shadow-card:
-    0 1px 2px rgb(26 20 22 / 0.06), 0 8px 20px -10px rgb(26 20 22 / 0.18);
+  /* No resting shadow: a static card is separated by its hairline. */
+  --bk-shadow-card: none;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bk-accent-2: #f2b84b;
     --bk-accent-2-strong: #f2b84b;
     --bk-accent-2-subtle: #3a2808;
-    --bk-shadow-card:
-      0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+    --bk-shadow-card: none;
   }
 }
 @theme inline {
