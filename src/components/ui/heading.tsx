@@ -67,7 +67,7 @@ const EYEBROW_TONES = {
 } as const;
 
 /**
- * The small label above a heading, in sentence case (D-0078). It was
+ * The small label above a heading, in sentence case (D-0079). It was
  * uppercase and tracked, and repeated on every section it read as a template;
  * set like ordinary text it reads as a caption, and Arabic needs no special case.
  */

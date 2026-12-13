@@ -189,11 +189,11 @@ Pills use `rounded-full`.
 
 ### Shadow
 
-One resting shadow, `--bk-shadow-card` → `shadow-card` (`Card`, D-0078), and two for things that float above the page: `--bk-shadow-overlay` →
+One resting shadow, `--bk-shadow-card` → `shadow-card` (`Card`, D-0079), and two for things that float above the page: `--bk-shadow-overlay` →
 `shadow-overlay` (popover, dropdown, dialog) and `--bk-shadow-sheet` →
 `shadow-sheet` (bottom sheet). Nothing else static gets one.
 
-**v2 (proposal, `docs/design/V2_DIRECTION.md`):** `shadow-card` is a neutral lift (`--bk-shadow-card`) (now used by `Card` at rest, D-0078). The gradients were removed (D-0077); bands are flat `bg-band`. `accent-2` (a warm second accent) is for highlights that are not actions.
+**v2 (proposal, `docs/design/V2_DIRECTION.md`):** `shadow-card` is a neutral lift (`--bk-shadow-card`) (now used by `Card` at rest, D-0079). The gradients were removed (D-0077); bands are flat `bg-band`. `accent-2` (a warm second accent) is for highlights that are not actions.
 
 ### Type
 

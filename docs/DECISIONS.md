@@ -8,7 +8,7 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0078 — A human UI pass: buttons, fields, cards and type
+## D-0079 — A human UI pass: buttons, fields, cards and type
 
 **Status:** Accepted on the co-owner's instruction, 2026-12-13 (the owner's sign-off is pending). Partly supersedes
 item 4 of D-0077 (cards are flat) and the radius values in `docs/DESIGN_SYSTEM.md`. No palette value changes.

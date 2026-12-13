@@ -20,7 +20,7 @@ export const CARD_TEXT_CLASS =
 
 /**
  * A surface on the page: `surface` fill, a hairline, `rounded-card`, and the
- * one resting shadow (`shadow-card`, a 1px hairline of depth, D-0078).
+ * one resting shadow (`shadow-card`, a 1px hairline of depth, D-0079).
  * Larger elevation is reserved for things that float (overlays, sheets). Give it no fixed height, so the
  * same card can grow when Arabic runs longer than English.
  *

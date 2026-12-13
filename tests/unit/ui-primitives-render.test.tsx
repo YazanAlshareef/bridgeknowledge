@@ -546,7 +546,7 @@ describe("Heading, Badge, Card", () => {
     expect(card).toMatch(/^<article /);
     expect(card).toContain("bg-surface");
     expect(card).toContain("hover:border-line-strong");
-    // D-0078: one hairline resting shadow, and nothing heavier at rest.
+    // D-0079: one hairline resting shadow, and nothing heavier at rest.
     expect(card).toContain("shadow-card");
     expect(card).not.toMatch(/(?<!hover:)shadow-(overlay|sheet)/);
   });
