@@ -2,6 +2,11 @@
 
 Short. Tap the link, do the one thing next to it. Status is as of **10 Nov 2026**, on `main` (`b81cf9b`).
 
+> **2026-12-14 correction (VERIFIED by request):** `https://bridgeknowledge-nine.vercel.app` answers HTTP 200 and its health check
+> reports 49 published and 20 archived schools. `https://bridgeknowledge-five.vercel.app`, the address in the GitHub repository's
+> "homepage" field, answers `DEPLOYMENT_NOT_FOUND`. **`-nine` is the live site.** The repository homepage field is an owner-only
+> GitHub setting and still needs changing. The 401 access-gate text below is older than this check: the site was open when checked.
+
 Labels: **VERIFIED** = the path exists in this repository. **REPORTED** = given to the builder by the prompt writer or the
 owner, not opened by the builder (it has no access to your Vercel or Neon). **UNVERIFIED** = a guess from a pattern;
 nobody has opened it.

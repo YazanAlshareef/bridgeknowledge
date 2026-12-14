@@ -124,7 +124,7 @@ export const BANNED: readonly BannedEntry[] = [
     bare: { وش: "ماذا", لين: "حتى", مو: "ليس / غير", مين: "من", جات: "جاءت" },
     patterns: [
       {
-        source: String.raw`(?<![ء-ي])[وفب]?هال(?=[ء-ي]{3})`,
+        source: String.raw`(?<![ء-ي])[وفب]?هال(?!يفاكس)(?=[ء-ي]{3})`,
         shown: "هالـ (هالصفحة، بهالشكل)",
         instead: "هذه / بهذا الشكل",
       },

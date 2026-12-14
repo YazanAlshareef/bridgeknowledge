@@ -3,6 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { type Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import { cities, countries, courses, schools } from "@/server/db/schema";
+import { cityNameAr } from "@/server/domain/city-names-ar";
 import { COURSE_TYPES, type PublicationStatus } from "@/server/domain/enums";
 
 import type {
@@ -92,7 +93,7 @@ export class DestinationsService {
       country.cities.push({
         id: row.id,
         nameEn: row.nameEn,
-        nameAr: row.nameAr,
+        nameAr: cityNameAr(row.slug, row.nameAr),
         slug: row.slug,
         schoolCount: row.schoolCount,
       });

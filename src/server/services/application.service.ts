@@ -30,6 +30,7 @@ import {
   schools,
   studentProfiles,
 } from "@/server/db/schema";
+import { cityNameAr } from "@/server/domain/city-names-ar";
 import type { PriceBasis } from "@/server/domain/catalogue";
 import { checkTransition } from "@/server/domain/application-status";
 import { computeQuote, QuoteError, type Quote } from "@/server/domain/quote";
@@ -829,6 +830,7 @@ export class ApplicationService {
       schoolSlug: schools.slug,
       schoolName: schools.name,
       cityNameEn: cities.nameEn,
+      citySlug: cities.slug,
       cityNameAr: cities.nameAr,
       countryNameEn: countries.nameEn,
       countryNameAr: countries.nameAr,
@@ -864,6 +866,7 @@ export class ApplicationService {
           schoolSlug: string;
           schoolName: string;
           cityNameEn: string;
+          citySlug: string;
           cityNameAr: string | null;
           countryNameEn: string;
           countryNameAr: string | null;
@@ -888,7 +891,10 @@ export class ApplicationService {
       submittedAt: row.submittedAt,
       createdAt: row.createdAt,
       school: { id: row.schoolId, slug: row.schoolSlug, name: row.schoolName },
-      city: { nameEn: row.cityNameEn, nameAr: row.cityNameAr },
+      city: {
+        nameEn: row.cityNameEn,
+        nameAr: cityNameAr(row.citySlug, row.cityNameAr),
+      },
       country: { nameEn: row.countryNameEn, nameAr: row.countryNameAr },
       course: {
         id: row.courseId,

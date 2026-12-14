@@ -36,6 +36,7 @@ import type {
   PriceUnit,
   PublicationStatus,
 } from "@/server/domain/enums";
+import { cityNameAr } from "@/server/domain/city-names-ar";
 import { CEFR_LEVELS, COURSE_TYPES, PRICE_UNITS } from "@/server/domain/enums";
 import { type Actor } from "@/server/auth/context";
 import { notFound, validationFailed } from "@/server/errors";
@@ -281,7 +282,7 @@ function toCityRef(row: {
   return {
     id: row.cityId,
     nameEn: row.cityNameEn,
-    nameAr: row.cityNameAr,
+    nameAr: cityNameAr(row.citySlug, row.cityNameAr),
     slug: row.citySlug,
   };
 }
