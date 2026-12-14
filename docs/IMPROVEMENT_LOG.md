@@ -556,3 +556,29 @@ time, in the repo, or the audit cannot tell a skipped review from a missing note
 5. Check `/countries`, `/cities`, `/en`, `/ar` return 404 by design, and the hero/footer photo label.
 6. Owner-only, parked: legal entity, terms and privacy review, native Arabic read, school photo permissions, domain,
    paid hosting, email provider, backup restore test, Sentry key check, About-story load.
+
+## Cycle 2026-12-14 (10:23 UTC run): compare page wording
+
+**Item:** programme plan item 1 (`docs/design/PROGRAMME_PLAN.md`): the compare page said "Not specified" for facts a
+school has not published. Now "Not published by the school" / "لم ينشره المعهد" (existing Arabic string), and with two
+or more schools compared a row no school publishes (lessons, length, ages, course types) is hidden. PR 109.
+
+**Method (D-0081):** Sonnet led; a Haiku worker wrote the failing tests, then the change (7 tests failed first); a fresh
+Sonnet reviewer (`rtl-a11y-reviewer`) read the remote diff and ran the app at 390 and 1280 px in English and Arabic;
+a second Haiku worker closed the three Medium findings (test gaps). Review: `docs/reviews/2026-12-14-pr-109-compare.md`.
+
+**Checks that ran:** unit 3,867 passed; `pnpm verify:all` exit 0 on `5e61a8a` (3,861 unit, 1,247 integration);
+`pnpm db:generate` no drift. `pnpm test:e2e` not run (nothing under `src/app/`).
+
+**Not merged:** Quinn's review (`AGENTS.md` section 13, step 3) cannot be done by a Claude session; the PR is left
+ready.
+
+**Lesson.** The first review found only test gaps, not defects: tests written first by the worker covered the
+"everyone unpublished" case but not the mixed, three-school and Arabic cases the rule also governs. Ask the worker for
+the cases the rule _distinguishes_ (all, some, none; one school, many; each locale), not only the headline case.
+
+**Workflow improvement (from the next cycle).** Put "list the cases that distinguish the rule (all/some/none, one/many,
+en/ar)" in every Haiku test brief, so the reviewer's Medium findings are not spent on test gaps.
+
+**Backlog after this cycle (ranked).** 2 real-browser audit and `docs/design/LIVE_SITE_AUDIT.md`; 3 signed-in checks on
+a local seeded database; then the items in the previous entry.
