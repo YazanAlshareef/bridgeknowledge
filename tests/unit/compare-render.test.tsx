@@ -7,6 +7,7 @@ import {
   COMPARE_COPY,
   collectCompareText,
 } from "@/components/discovery/compare-copy";
+import { DISCOVERY_COPY } from "@/components/discovery/search-copy";
 import { ToastProvider } from "@/components/ui/toast";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 import { parityGap } from "./copy-parity";
@@ -221,10 +222,10 @@ describe("facts and accreditations", () => {
     );
   });
 
-  it("says not published for ages (never no limit) and not specified for lessons", () => {
+  it("says not published, never not specified, for facts a school has not published", () => {
     expect(html).toContain("Not published by the school");
     expect(html).not.toContain("No age limit");
-    expect(html).toContain("Not specified");
+    expect(html).not.toContain("Not specified");
     expect(html).toContain("All levels");
     expect(html).not.toContain("null");
     expect(html).not.toContain("undefined");
@@ -326,6 +327,98 @@ describe("one school, and none", () => {
     expect(render(<ComparisonTable schools={[]} locale="en" />)).not.toContain(
       "<table",
     );
+  });
+});
+
+describe("rows unpublished for every compared school are hidden", () => {
+  const card = DISCOVERY_COPY.en.card;
+
+  /** The row labels of the desktop table, in order. */
+  const rowLabels = (table: string) =>
+    [...table.matchAll(/<th[^>]*scope="row"[^>]*>([\s\S]*?)<\/th>/g)].map(
+      (match) => match[1]!.replace(/<[^>]+>/g, ""),
+    );
+
+  /** A school with its weeks unset: the type says non-null, the data may not. */
+  const noWeeks = (school: SchoolSearchResult) =>
+    ({ ...school, weeks: null }) as unknown as SchoolSearchResult;
+
+  it("hides the lessons row when no compared school publishes lessons a week", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, lessonsPerWeek: null },
+          { ...multi, lessonsPerWeek: null },
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.lessons);
+    expect(html).not.toContain(card.lessons);
+    // A row that at least one school publishes stays.
+    expect(rowLabels(table)).toContain(card.length);
+  });
+
+  it("keeps the lessons row when one school publishes it, and marks the other not published", () => {
+    const html = render(<ComparisonTable schools={schools} locale="en" />);
+    const { table } = layouts(html);
+    expect(rowLabels(table)).toContain(card.lessons);
+    const lessonsRow = table
+      .split("<tr")
+      .find((chunk) => chunk.includes(`>${card.lessons}</th>`))!;
+    expect(lessonsRow).toContain("15–20");
+    expect(lessonsRow).toContain("Not published by the school");
+  });
+
+  it("shows a single school's unpublished lessons row as not published", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[{ ...base, lessonsPerWeek: null }]}
+        locale="en"
+      />,
+    );
+    expect(html).toContain(card.lessons);
+    expect(html).toContain("Not published by the school");
+  });
+
+  it("hides the ages row when no compared school publishes an age range", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, ageRange: null },
+          { ...multi, ageRange: null },
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.ages);
+    expect(html).not.toContain(card.ages);
+  });
+
+  it("hides the length row when no compared school publishes a length", () => {
+    const html = render(
+      <ComparisonTable schools={[noWeeks(base), noWeeks(multi)]} locale="en" />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.length);
+    expect(html).not.toContain(card.length);
+  });
+
+  it("hides the course types row when no compared school lists course types", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, courseTypes: [] },
+          { ...multi, courseTypes: [] },
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.courseTypes);
+    expect(html).not.toContain(card.courseTypes);
   });
 });
 

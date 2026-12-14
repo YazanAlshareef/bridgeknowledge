@@ -35,6 +35,8 @@ interface Row {
   /** Short values sit two to a line in a card; long ones take the line. */
   wide: boolean;
   render: (school: SchoolSearchResult) => ReactNode;
+  /** True when the school has not published this fact. */
+  unpublished?: (school: SchoolSearchResult) => boolean;
 }
 
 /**
@@ -86,6 +88,7 @@ export function ComparisonTable({
               school.lessonsPerWeek.max,
             )
           : copy.notSpecified,
+      unpublished: (school) => !school.lessonsPerWeek,
     },
     {
       key: "length",
@@ -95,6 +98,7 @@ export function ComparisonTable({
         school.weeks
           ? card.weeks(school.weeks.min, school.weeks.max)
           : copy.notSpecified,
+      unpublished: (school) => !school.weeks,
     },
     {
       key: "level",
@@ -111,6 +115,7 @@ export function ComparisonTable({
         school.ageRange
           ? card.ageRange(school.ageRange.min, school.ageRange.max)
           : copy.ageNotPublished,
+      unpublished: (school) => !school.ageRange,
     },
     {
       key: "types",
@@ -128,6 +133,7 @@ export function ComparisonTable({
         ) : (
           <span className="text-ink-muted">{copy.notSpecified}</span>
         ),
+      unpublished: (school) => school.courseTypes.length === 0,
     },
     {
       key: "accreditations",
@@ -210,6 +216,16 @@ export function ComparisonTable({
   // at every width, and the table only exists for two or more.
   const showTable = schools.length >= 2;
 
+  // A row no compared school publishes says nothing about the comparison, so it
+  // is dropped. A single school keeps every row: "not published" is its answer.
+  const visibleRows =
+    schools.length >= 2
+      ? rows.filter(
+          (row) =>
+            !row.unpublished || !schools.every((s) => row.unpublished!(s)),
+        )
+      : rows;
+
   return (
     <div dir={direction(locale)} lang={locale}>
       {/* From lg: the table. `contain: inline-size` keeps a wide table inside
@@ -253,7 +269,7 @@ export function ComparisonTable({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
+              {visibleRows.map((row) => (
                 <tr key={row.key} className="border-line border-t">
                   <th
                     scope="row"
@@ -283,7 +299,7 @@ export function ComparisonTable({
         className={cn("space-y-4", showTable && "lg:hidden")}
       >
         {schools.map((school) => {
-          const facts: Fact[] = rows.map((row) => ({
+          const facts: Fact[] = visibleRows.map((row) => ({
             label: row.label,
             value: row.render(school),
             wide: row.wide,

@@ -26,6 +26,7 @@ export interface CompareCopy {
   accreditations: string;
   noneReported: string;
   location: string;
+  /** A fact the school has not published. Never "not specified": we do not know. */
   notSpecified: string;
   /** No age rule in the data is NOT "no limit": we do not know (Q5). */
   ageNotPublished: string;
@@ -46,7 +47,7 @@ export const COMPARE_COPY = {
     accreditations: "Accreditations, reported by the school",
     noneReported: "None reported",
     location: "Location",
-    notSpecified: "Not specified",
+    notSpecified: "Not published by the school",
     ageNotPublished: "Not published by the school",
   },
   ar: {
@@ -63,7 +64,7 @@ export const COMPARE_COPY = {
     accreditations: "الاعتمادات حسب ما يذكره المعهد",
     noneReported: "لم تُذكر",
     location: "الموقع",
-    notSpecified: "غير محدد",
+    notSpecified: "لم ينشره المعهد",
     ageNotPublished: "لم ينشره المعهد",
   },
 } satisfies Record<Locale, CompareCopy>;
