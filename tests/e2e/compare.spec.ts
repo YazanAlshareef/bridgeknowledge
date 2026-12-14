@@ -143,8 +143,7 @@ async function savedTwo(
     expect(saved.status).toBe(201);
   }
 
-  // The compare page hides a fact no compared school publishes (D-0081 cycle,
-  // PR 109), so the row count depends on the picked schools' data, not on a
+  // The compare page hides a fact no compared school publishes (PR 109), so the row count depends on the picked schools' data, not on a
   // fixed number. Each predicate is true when the fact is unpublished.
   const unpublishedFacts = [
     (school: (typeof picked)[number]) => !school.lessonsPerWeek,

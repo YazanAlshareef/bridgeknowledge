@@ -580,6 +580,12 @@ the cases the rule _distinguishes_ (all, some, none; one school, many; each loca
 **Workflow improvement (from the next cycle).** Put "list the cases that distinguish the rule (all/some/none, one/many,
 en/ar)" in every Haiku test brief, so the reviewer's Medium findings are not spent on test gaps.
 
+**Caught by CI, not locally:** `pnpm test:e2e` was skipped because nothing under `src/app/` changed, but
+`tests/e2e/compare.spec.ts` counted exactly 8 rows and the changed component renders on that page; CI End-to-end failed
+on `278eef8`. Fixed in `8eedc30` (expected rows derived from the picked schools' data; 13/13 compare e2e pass locally).
+Lesson: the "run e2e when `src/app/` changed" rule is too narrow. Run the e2e spec for any page a changed component
+renders on (`grep -l` the component's page in `tests/e2e/`), at least with `pnpm exec playwright test <file>`.
+
 **Flaky test found (not this PR's):** `tests/integration/ai-agents-executions.test.ts` ("keeps secrets, tokens and card numbers
 out of every table") fails by chance when a random UUID in the stored rows contains the bare string `"4111"` (seen once in CI
 on `5e61a8a`; the same suite passed 68/68 locally). Fix for its own PR: assert the spaced form `4111 1111`, not bare `4111`.
