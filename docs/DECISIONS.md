@@ -8,6 +8,37 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0081 — Models, the merge gate for scheduled cycles, and the Monitor agent
+
+**Status:** Accepted on the co-owner's instruction, 2026-12-14. Replaces the earlier "Opus plans" rule everywhere it
+was written (project memory of 2026-12-06, the 5-hourly cycle prompt of 2026-12-09).
+
+**Context.** `docs/` and the scheduled prompts disagreed: the project instructions said Sonnet leads and Haiku works,
+the 5-hourly cycle prompt said Opus plans, and nothing said whether `AGENTS.md` section 13 bound the cycle's own PRs.
+A verification of 2026-12-14 also found no Monitor agent and a cycle prompt that named a branch that does not exist.
+
+**Decided.**
+
+1. **Models.** Sonnet 5.5 (high effort) plans, leads, decides what merges, reviews and reports. Haiku 5.5 (medium
+   effort, started with the Agent tool) does the hands-on work: edits, tests, lint and format, docs, copy, evidence.
+   Sonnet alone does work that touches security, authorisation, migrations, money, data loads or code review. A
+   worker never reviews its own work. A worker task names the exact files, the exact change, the test to write first
+   and the command that proves it; if Haiku gets a task wrong twice, Sonnet takes it over.
+2. **The gate applies to the cycle, in full.** `AGENTS.md` section 13 is unchanged and binds the 5-hourly cycle and
+   the daily run like any other builder: builder, fresh-session review, Quinn's findings, human decision. D-0081 only
+   adds what the cycle must also show: the review is recorded in `docs/reviews/`, no High or Medium finding is open,
+   CI is green on the exact head commit (a `[skip ci]` head does not count), and the base is current. The co-owner's
+   standing approval stands in for step 4 (the human decision), as they gave it; it does not stand in for steps 2
+   and 3. Where Quinn's review has not happened, the PR is left ready and the blocker is reported, not merged.
+3. **Monitor agent.** For every large task the lead starts one Monitor (Sonnet, high effort, read-only; definition in
+   `.claude/agents/monitor.md`, procedure in `docs/agents/MONITOR.md`). It reports to the lead and, after each cycle,
+   the lead records one lesson and one workflow improvement in `docs/IMPROVEMENT_LOG.md`.
+4. **Cycle branch.** The cycle works from the latest `origin/main` on a branch the session itself creates; no prompt
+   may name a fixed branch. The daily run's instructions live in `docs/agents/DAILY_RUN_PROMPT.md`, not in a
+   separate stored scheduled task.
+
+**Cost.** More reviews and more log writing per cycle; fewer merges per day. That is the intended trade.
+
 ## D-0080 — A dependency-free visual pass on the home page; no motion library yet
 
 **Status:** Accepted on the coordinator's note of 2026-12-14 (the owner's sign-off is pending). Extends D-0034, D-0076 and

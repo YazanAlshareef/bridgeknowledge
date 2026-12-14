@@ -48,7 +48,7 @@ export function LegalView({
         </p>
 
         <nav aria-label={copy.contents} className="mt-8">
-          <p className="text-eyebrow text-ink-muted font-medium uppercase rtl:tracking-normal rtl:normal-case">
+          <p className="text-eyebrow text-ink-muted font-medium">
             {copy.contents}
           </p>
           <ol className="border-line mt-3 border-t">
