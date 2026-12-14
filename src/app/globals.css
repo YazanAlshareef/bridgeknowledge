@@ -1126,12 +1126,10 @@ html.bk-vt-results::view-transition-new(root) {
 }
 
 /*
- * Arabic needs more line height than the Latin display and h1 sizes: with
- * a line height of 1 the marks above and below wrapped lines touch.
+ * Arabic h1 needs more line height than the Latin one. The home hero (display
+ * size) stays tight on purpose: the Search button must sit inside a 390x844
+ * first screen (tests/e2e/motion.spec.ts).
  */
-[dir="rtl"] .text-display {
-  line-height: 1.25;
-}
 [dir="rtl"] .text-h1 {
-  line-height: 1.3;
+  line-height: 1.25;
 }
