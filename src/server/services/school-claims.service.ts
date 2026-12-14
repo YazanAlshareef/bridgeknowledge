@@ -1,3 +1,4 @@
+import { cityNameAr } from "@/server/domain/city-names-ar";
 import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -113,6 +114,7 @@ export class SchoolClaimsService {
         schoolId: schools.id,
         schoolName: schools.name,
         cityNameEn: cities.nameEn,
+        citySlug: cities.slug,
         cityNameAr: cities.nameAr,
         countryNameEn: countries.nameEn,
         countryNameAr: countries.nameAr,
@@ -139,7 +141,7 @@ export class SchoolClaimsService {
         id: row.schoolId,
         name: row.schoolName,
         cityNameEn: row.cityNameEn,
-        cityNameAr: row.cityNameAr,
+        cityNameAr: cityNameAr(row.citySlug, row.cityNameAr),
         countryNameEn: row.countryNameEn,
         countryNameAr: row.countryNameAr,
       },

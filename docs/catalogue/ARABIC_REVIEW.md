@@ -108,3 +108,10 @@ or `edited` after the read, as for the summaries above.
 The "Summary based on the school's website, checked on DATE" label is not in the data yet (it is a later rendering change). Its Arabic
 proposal, «ملخّص مبني على موقع المعهد، اطّلعنا عليه في {date}», is from `docs/design/ABOUT_STORIES_LOAD_PLAN.md` section 3 on
 `daily/log-2026-11-21` and also needs a native read; the plan avoids «التحقق» because it reads as verification.
+
+## City names (added 2026-12-14)
+
+The Arabic site showed 19 of 29 city names in Latin letters because the database has no Arabic name for them. The code now fills
+the gap from `src/server/domain/city-names-ar.ts` (a stored name always wins). A native reader should confirm these 18 spellings:
+أديلايد، أوستن، بولدر، كالغاري، كانتربري، كرايستشيرش، غولد كوست، هاليفاكس، هاميلتون، لانكستر، ليفربول، ماونت ماونغانوي،
+أوتاوا، بيرث، فيلادلفيا، روتوروا، ساوثهامبتون، فيكتوريا. Review status: awaiting native review.

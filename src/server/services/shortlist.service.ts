@@ -10,6 +10,7 @@ import {
   schools,
   shortlistItems,
 } from "@/server/db/schema";
+import { cityNameAr } from "@/server/domain/city-names-ar";
 import type { PriceBasis } from "@/server/domain/catalogue";
 import type { PublicationStatus } from "@/server/domain/enums";
 import { canKeepShortlist } from "@/server/domain/shortlist";
@@ -82,6 +83,7 @@ export class ShortlistService {
         coverImageUrl: schools.coverImageUrl,
         coverImageAlt: schools.coverImageAlt,
         cityNameEn: cities.nameEn,
+        citySlug: cities.slug,
         cityNameAr: cities.nameAr,
         countryNameEn: countries.nameEn,
         countryNameAr: countries.nameAr,
@@ -140,7 +142,7 @@ export class ShortlistService {
         name: row.schoolName,
         status: row.schoolStatus,
         cityNameEn: row.cityNameEn,
-        cityNameAr: row.cityNameAr,
+        cityNameAr: cityNameAr(row.citySlug, row.cityNameAr),
         countryNameEn: row.countryNameEn,
         countryNameAr: row.countryNameAr,
         coverImageUrl: row.coverImageUrl,
