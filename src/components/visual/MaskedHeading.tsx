@@ -31,12 +31,19 @@ export function MaskedHeading({
   size,
   className,
   id,
+  accentWord,
 }: {
   text: string;
   level: HeadingLevel;
   size?: HeadingSize;
   className?: string;
   id?: string;
+  /**
+   * The index of one word to underline with a hand-drawn line (D-0080). The
+   * line is a decorative inline SVG with no text, so the heading's text and
+   * accessible name are exactly `text`.
+   */
+  accentWord?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const words = splitHeadlineWords(text);
@@ -58,10 +65,15 @@ export function MaskedHeading({
               {index > 0 && " "}
               <span className="bk-mask-line">
                 <span
-                  className="bk-mask-word"
+                  className={
+                    index === accentWord
+                      ? "bk-mask-word bk-accent-word"
+                      : "bk-mask-word"
+                  }
                   style={{ "--bk-mask-i": index } as CSSProperties}
                 >
                   {word}
+                  {index === accentWord && <AccentLine />}
                 </span>
               </span>
             </Fragment>
@@ -71,5 +83,27 @@ export function MaskedHeading({
         text
       )}
     </Heading>
+  );
+}
+
+/** The underline: drawn by CSS after the headline has risen, static otherwise. */
+function AccentLine() {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 100 8"
+      preserveAspectRatio="none"
+      className="bk-accent-line text-band-accent"
+    >
+      <path
+        d="M2 5.5 C 22 1.5, 40 7, 60 3.5 S 88 3, 98 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }
