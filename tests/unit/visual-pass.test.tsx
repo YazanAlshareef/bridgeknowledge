@@ -297,6 +297,19 @@ describe("the magnetic button", () => {
     );
   });
 
+  it("transitions both translate and scale, so the button's press easing is not cut off", () => {
+    const rule = motionBlocks(CSS)
+      .join("\n")
+      .match(/\.bk-magnet > \*\s*\{([^}]*)\}/)![1];
+    const transition = rule.match(/transition:\s*([^;]*);/)![1];
+    expect(transition).toMatch(
+      /translate var\(--bk-duration-fast\) var\(--bk-ease-standard\)/,
+    );
+    expect(transition).toMatch(
+      /scale var\(--bk-duration-fast\) var\(--bk-ease-standard\)/,
+    );
+  });
+
   it("the slot handles no click or key", () => {
     const source = read("src/components/home/MagneticSlot.tsx");
     expect(source).not.toMatch(/onClick|onKey|keydown|onFocus/);
