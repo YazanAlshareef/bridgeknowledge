@@ -106,6 +106,11 @@ describe("the Arabic style checks (what each rule catches, and what it must not)
     expect(bannedIn("مبلغ كافٍ")).toEqual([]);
   });
 
+  it("still bans the colloquial هال prefix but not the place name Halifax", () => {
+    expect(bannedIn("هالصفحة")).toContain("najdi-gulf-only");
+    expect(bannedIn("هاليفاكس")).toEqual([]);
+  });
+
   it("files إيه with the Najdi and Gulf words", () => {
     expect(bannedIn("إيه، كمّل")).toContain("najdi-gulf-only");
   });
