@@ -154,7 +154,7 @@ describe("CourseCard", () => {
       <CourseCard course={course()} courseHref="/schools/a/courses/b" />,
     );
     expect(html).not.toContain("bg-accent ");
-    expect(html).toContain("border-line-strong");
+    expect(html).toContain("border-ink");
   });
 
   it("links to the course page only when it has one", () => {

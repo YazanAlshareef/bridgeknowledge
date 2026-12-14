@@ -26,13 +26,13 @@ export const PRESS =
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   // `forced-colors:border`: Windows high contrast removes the fill, and a
   // button with no border is then a plain link. The border is drawn only there.
-  primary: `bg-accent text-accent-ink hover:bg-accent-hover forced-colors:border ${DIM}`,
-  secondary: `border border-line-strong bg-surface text-ink hover:bg-surface-sunken ${DIM}`,
-  ghost: `text-ink hover:bg-surface-sunken ${DIM}`,
+  primary: `bg-accent text-accent-ink hover:bg-accent-hover font-semibold forced-colors:border ${DIM}`,
+  secondary: `border border-ink bg-surface text-ink hover:bg-surface-sunken font-semibold ${DIM}`,
+  ghost: `text-ink font-medium hover:bg-surface-sunken ${DIM}`,
   // A link that happens to be a button element: no padding and no fixed
   // height, but a 24px minimum target (44px on a touch screen), and
   // underlined for the same reason TextLink is.
-  link: `text-accent hover:text-accent-hover min-h-6 pointer-coarse:min-h-11 underline decoration-1 underline-offset-4 hover:decoration-2 ${DIM}`,
+  link: `text-accent hover:text-accent-hover min-h-6 pointer-coarse:min-h-11 font-medium underline decoration-1 underline-offset-4 hover:decoration-2 ${DIM}`,
 };
 
 /**
@@ -41,8 +41,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
  */
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "h-9 gap-1.5 px-3 text-sm pointer-coarse:h-11",
-  md: "h-11 gap-2 px-5 text-sm",
-  lg: "h-13 gap-2 px-6 text-base",
+  md: "h-11 gap-2 px-5 text-[0.9375rem]",
+  lg: "h-13 gap-2.5 px-7 text-base",
 };
 
 /**
@@ -60,7 +60,7 @@ export function buttonClassName(
   size: ButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex items-center justify-center font-medium transition-[scale] duration-120 ease-standard",
+    "rounded-control inline-flex items-center justify-center transition-[scale] duration-120 ease-standard",
     // Press feedback: 97% for as long as it is held (the `fast` duration,
     // `standard` easing, `scale` only). A text-style link button does not
     // press; a disabled one does not either, and under reduced motion none do.

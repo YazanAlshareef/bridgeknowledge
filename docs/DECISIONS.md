@@ -8,6 +8,38 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0079 — A human UI pass: buttons, fields, cards and type
+
+**Status:** Accepted on the co-owner's instruction, 2026-12-13 (the owner's sign-off is pending). Partly supersedes
+item 4 of D-0077 (cards are flat) and the radius values in `docs/DESIGN_SYSTEM.md`. No palette value changes.
+
+**Context.** The co-owner said the boxes, the text box and the button all still look generated. The cause was
+uniformity: one 16 to 24px radius everywhere, every pill the same, every section opened by the same uppercase tracked
+eyebrow, and a display scale that was loose for its size.
+
+**Decided.**
+
+1. **Radii.** `control` 10px to 6px, `card` 16px to 10px, `panel` 24px to 14px. Status badges stay pills; interactive
+   filter chips become `rounded-control`, so a status and a control no longer share one shape.
+2. **One resting shadow.** `--bk-shadow-card` (`0 1px 2px`, ink at 6%; 35% black in dark) is used by `Card`. An
+   interactive card lifts to `shadow-overlay` on hover. No other static surface has a shadow.
+3. **Buttons.** Primary and secondary are semibold. Secondary has an ink border (was `line-strong`, 1.5:1), so it
+   reads as a button without a fill. Link buttons are medium weight. Sizes and 44px targets are unchanged.
+4. **Fields.** Labels are semibold with more room above the field; padding is 14px; an invalid field gets a second
+   inner danger line (a shadow, so the box does not change size) as well as the danger border, the icon and the text.
+   The 2px focus ring is unchanged.
+5. **Type.** Display, h1, h2 and h3 get tighter line height and tracking. The eyebrow is sentence case at 14px with no
+   tracking, so it reads as a caption and not as a template label. Arabic needs no override.
+6. **Font kept.** IBM Plex Sans and IBM Plex Sans Arabic (both SIL OFL, self-hosted) stay: they carry Arabic and
+   changing them would invalidate the measured fallback metrics.
+
+**Not decided.** Motion (D-0076) and the hero and scroll background are separate.
+
+**Consequences.** Every surface changes shape at once through tokens, with no component carrying a literal. Tests that
+named the old secondary border were updated to the new one.
+
+---
+
 ## D-0078 — A scroll-linked background image on the home page (partly extends D-0076)
 
 **Status:** Accepted on the co-owner's instruction (2026-12-13), owner sign-off pending. Branch

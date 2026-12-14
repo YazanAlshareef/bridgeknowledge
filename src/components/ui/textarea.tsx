@@ -39,7 +39,7 @@ export function Textarea({
       <textarea
         id={id}
         rows={rows}
-        className={cn(FIELD_BASE_CLASS, "w-full px-3 py-2", className)}
+        className={cn(FIELD_BASE_CLASS, "w-full px-3.5 py-2.5", className)}
         {...fieldAria(id, hint, error, describedByProp)}
         {...rest}
       />
