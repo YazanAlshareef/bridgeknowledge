@@ -582,7 +582,7 @@ en/ar)" in every Haiku test brief, so the reviewer's Medium findings are not spe
 
 **Flaky test found (not this PR's):** `tests/integration/ai-agents-executions.test.ts` ("keeps secrets, tokens and card numbers
 out of every table") fails by chance when a random UUID in the stored rows contains the bare string `"4111"` (seen once in CI
-on `5e61a8a`; passed on re-run of the next head). Fix for its own PR: assert the spaced form `4111 1111`, not bare `4111`.
+on `5e61a8a`; the same suite passed 68/68 locally). Fix for its own PR: assert the spaced form `4111 1111`, not bare `4111`.
 
 **Backlog after this cycle (ranked).** 1 the flaky-test fix above; 2 real-browser audit and `docs/design/LIVE_SITE_AUDIT.md`; 3 signed-in checks on
 a local seeded database; then the items in the previous entry.
