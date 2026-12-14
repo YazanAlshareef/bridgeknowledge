@@ -258,6 +258,11 @@
     0 8px 24px -8px rgb(18 32 31 / 0.18), 0 2px 6px -2px rgb(18 32 31 / 0.1);
   --bk-shadow-sheet: 0 -12px 40px -12px rgb(18 32 31 / 0.28);
 
+  /* The film grain over the home hero (D-0080): the most it can lighten the
+     band, as a share of white. Static; tests/unit/visual-pass.test.ts holds the
+     contrast it must leave. */
+  --bk-grain-opacity: 0.05;
+
   --bk-duration-fast: 120ms;
   --bk-duration-base: 200ms;
   --bk-duration-slow: 320ms;
@@ -765,6 +770,86 @@ body:has([data-action-bar]) [data-toast-region] {
     transform: none;
     transition: transform var(--bk-duration-slow) var(--bk-ease-emphasised);
     transition-delay: calc(var(--bk-mask-i, 0) * var(--bk-duration-fast) / 3);
+  }
+
+  .bk-mask-ready .bk-accent-line {
+    scale: 0 1;
+    opacity: 0;
+  }
+
+  .bk-mask-in .bk-accent-line {
+    scale: 1 1;
+    opacity: 1;
+    transition:
+      scale var(--bk-duration-slow) var(--bk-ease-emphasised),
+      opacity var(--bk-duration-slow) var(--bk-ease-emphasised);
+    transition-delay: calc(
+      var(--bk-mask-i, 0) * var(--bk-duration-fast) / 3 +
+        var(--bk-duration-slow)
+    );
+  }
+}
+
+/*
+ * The home visual pass (D-0080). Three small, dependency-free touches.
+ *
+ * 1. `.bk-grain`: a static SVG noise (feTurbulence, inline) over an ink band's
+ *    ground. It sits at z-index -5: above the photograph and its scrim (-10),
+ *    below the text, so it changes the ground by at most `--bk-grain-opacity`
+ *    of white and never touches a glyph. No animation, so it needs no
+ *    reduced-motion exit; high-contrast mode drops it.
+ * 2. `.bk-accent-line`: the underline under the headline's accent word. It is
+ *    fully drawn in the markup. Only when script has hidden the headline for
+ *    its reveal (`bk-mask-ready`, which it never does under reduced motion)
+ *    does it start undrawn, and it is then drawn after its word has risen,
+ *    by `scale` and `opacity` (D-0034 allows no other property) from the
+ *    reading-start side.
+ * 3. `.bk-magnet`: `MagneticSlot` sets `--bk-mx` and `--bk-my` (at most 4px)
+ *    only for a fine, hover-capable pointer under no reduced-motion
+ *    preference. The button follows with `translate`.
+ */
+.bk-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: var(--bk-grain-opacity);
+}
+
+@media (forced-colors: active) {
+  .bk-grain::after {
+    display: none;
+  }
+}
+
+.bk-accent-word {
+  position: relative;
+}
+
+.bk-accent-line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.16em;
+  inline-size: 100%;
+  block-size: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+
+:dir(rtl) .bk-accent-line {
+  transform-origin: 100% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bk-magnet > * {
+    translate: var(--bk-mx, 0) var(--bk-my, 0);
+    transition:
+      translate var(--bk-duration-fast) var(--bk-ease-standard),
+      scale var(--bk-duration-fast) var(--bk-ease-standard);
   }
 }
 

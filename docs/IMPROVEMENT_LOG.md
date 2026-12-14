@@ -535,10 +535,10 @@ failing job; no recorded fresh-session review for PRs 94 to 103; no Monitor agen
 that does not exist and an old model rule; the daily run depended on a stored prompt that could not be read; this log,
 `docs/TASKS.md` and `docs/MVP_READINESS.md` were stale.
 
-**Done this cycle:** D-0080 (models, the gate binds the cycle, Monitor, no fixed branch); `.claude/agents/monitor.md`
+**Done this cycle:** D-0081 (models, the gate binds the cycle, Monitor, no fixed branch); `.claude/agents/monitor.md`
 and `docs/agents/MONITOR.md`; `docs/agents/DAILY_RUN_PROMPT.md`; the review of PRs 94 to 103 recorded in
 `docs/reviews/2026-12-14-prs-94-103.md` (0 High, 4 Medium, all fixed); both scheduled prompts rewritten to follow
-D-0080; TASKS and MVP_READINESS dated.
+D-0081; TASKS and MVP_READINESS dated.
 
 **Lesson.** A merge record shows that work happened, not that the gate was met. Reviews have to be written down at the
 time, in the repo, or the audit cannot tell a skipped review from a missing note.

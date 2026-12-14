@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { HOME_COPY } from "./home-copy";
+import { MagneticSlot } from "./MagneticSlot";
 
 /**
  * The search question: "Where do you want to study English?".
@@ -82,13 +83,11 @@ export function HeroSearch({
             wrapperClassName="md:col-span-2 lg:col-span-1"
           />
 
-          <Button
-            type="submit"
-            iconStart="search"
-            className="w-full md:col-span-2 lg:col-span-1 lg:w-auto lg:px-8"
-          >
-            {copy.searchButton}
-          </Button>
+          <MagneticSlot className="md:col-span-2 lg:col-span-1">
+            <Button type="submit" iconStart="search" className="w-full lg:px-8">
+              {copy.searchButton}
+            </Button>
+          </MagneticSlot>
         </div>
       </fieldset>
 

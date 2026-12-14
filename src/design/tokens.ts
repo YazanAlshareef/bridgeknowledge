@@ -109,6 +109,9 @@ export const shadow = {
   },
 } as const;
 
+/** The grain over an ink band (`.bk-grain::after`): opacity of white, 0 to 1. */
+export const grain = { opacity: 0.05 } as const;
+
 export const motion = {
   /** Milliseconds. */
   duration: { fast: 120, base: 200, slow: 320 },

@@ -1,7 +1,7 @@
 # Daily run: standing instructions
 
 This file replaces the stored prompt of the old scheduled task (`trig_01F8...`), which can no longer be read. A fresh
-session reads this file, then carries it out. Last reviewed 2026-12-14 (D-0080).
+session reads this file, then carries it out. Last reviewed 2026-12-14 (D-0081).
 
 ## Start
 
@@ -13,7 +13,7 @@ session reads this file, then carries it out. Last reviewed 2026-12-14 (D-0080).
 
 ## Work
 
-- Models and method: D-0080. Sonnet leads; Haiku does hands-on work; Sonnet alone for security, authorisation,
+- Models and method: D-0081. Sonnet leads; Haiku does hands-on work; Sonnet alone for security, authorisation,
   migrations, money, data loads and review. Plan, do (tests first, small steps), check, backtrace.
 - Start a Monitor (`docs/agents/MONITOR.md`) for any large task.
 - Pick the highest item in `docs/IMPROVEMENT_LOG.md` and `docs/TASKS.md` that does not wait on the owner. Owner-only:

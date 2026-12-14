@@ -8,7 +8,7 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0080 — Models, the merge gate for scheduled cycles, and the Monitor agent
+## D-0081 — Models, the merge gate for scheduled cycles, and the Monitor agent
 
 **Status:** Accepted on the co-owner's instruction, 2026-12-14. Replaces the earlier "Opus plans" rule everywhere it
 was written (project memory of 2026-12-06, the 5-hourly cycle prompt of 2026-12-09).
@@ -36,6 +36,48 @@ A verification of 2026-12-14 also found no Monitor agent and a cycle prompt that
    separate stored scheduled task.
 
 **Cost.** More reviews and more log writing per cycle; fewer merges per day. That is the intended trade.
+
+## D-0080 — A dependency-free visual pass on the home page; no motion library yet
+
+**Status:** Accepted on the coordinator's note of 2026-12-14 (the owner's sign-off is pending). Extends D-0034, D-0076 and
+D-0078; reverses none of them.
+
+**Context.** The co-owner asked for a more human, animated and interactive look that stays restrained, fast, legal and
+accessible. The coordinator's direction for this round was to add no runtime dependency.
+
+**Decided.**
+
+1. **No motion library is added.** GSAP, Motion (Framer Motion), Lenis, Lottie, Rive and Three.js were considered and
+   deferred. The reason is bundle and supply-chain cost: each is third-party code on every visitor's page for effects
+   that CSS and inline SVG already give. They can be reconsidered by a new record that names a specific effect CSS
+   cannot do.
+2. **Three touches on the home page only**, each with a reduced-motion and a no-script exit:
+   - A static SVG grain (`feTurbulence`, a data URI in `globals.css`) on the hero band, at `--bk-grain-opacity` (5%).
+     It sits under the text (z-index -5, above the photograph and its scrim), so it changes the ground by at most 5%
+     of white and never touches a glyph. It does not animate; forced-colours mode drops it.
+   - A one-time underline under the headline's fifth word ("guessing", "فاهم"), an inline SVG with no text, drawn by
+     `scale` and `opacity` after the word has risen, from the reading-start side. It is drawn and static in the markup
+     and is hidden only once script adds `bk-mask-ready`, which it never does under reduced motion or when late.
+     `stroke-dashoffset` was not used: D-0034 and `tests/unit/motion-scan.ts` allow `transform`, `scale` and `opacity`
+     only. The duration is the `slow` token (320 ms, after the word's own stagger plus 320 ms), not 600 ms, because the
+     motion tokens are three durations and a fourth needs its own record.
+   - A pointer-only magnetic offset on the hero's primary button, at most 4px toward the pointer, only under
+     `(hover: hover)`, `(pointer: fine)` and `prefers-reduced-motion: no-preference`, and only for a mouse. It sets
+     two CSS variables; the button's focus, click, type and accessible name are untouched.
+3. **Licence check for every asset.** A file added to the repository (image, font, SVG, icon, texture) needs its
+   licence and source in the credits list before it merges, and a licence that allows commercial use without a fee, a
+   key or an account. Nothing with unclear terms, no stock of people and no paid asset. An inline SVG written for this
+   project is original work and needs no credit. This pass added no file that needs one.
+4. **A guard test.** `tests/unit/visual-pass.test.tsx` fails if `package.json` gains a package not on its list, so a
+   dependency cannot arrive inside a design change.
+
+**Contrast with the grain** (worst case: the grain at its full opacity as white over the ground). Plain band, light:
+ink 16.87 to 14.92, muted 9.96 to 8.81. Plain band, dark: ink 10.87 to 9.32, muted 6.90 to 5.92. Brightest photo pixel
+under the scrim, light: ink 9.87 to 8.49, muted 5.83 to 5.01. Dark: ink 9.56 to 8.21, muted 6.07 to 5.21. All stay
+above 4.5:1, and the test recomputes them.
+
+**Consequences.** No new package, script or file. The headline wrapper gains one optional prop (`accentWord`) and the
+hero's search button gains a wrapper `div`.
 
 ---
 

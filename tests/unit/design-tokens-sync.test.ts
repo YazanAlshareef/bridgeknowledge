@@ -3,7 +3,15 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { color, motion, radius, shadow, space, type } from "@/design/tokens";
+import {
+  color,
+  grain,
+  motion,
+  radius,
+  shadow,
+  space,
+  type,
+} from "@/design/tokens";
 
 import { colourTokens, normaliseHex } from "./css-tokens";
 
@@ -103,6 +111,12 @@ describe("design tokens: tokens.ts and globals.css agree", () => {
       );
     });
   }
+
+  it("grain --bk-grain-opacity matches", () => {
+    expect(light["--bk-grain-opacity"], "--bk-grain-opacity").toBe(
+      String(grain.opacity),
+    );
+  });
 
   for (const [name, ms] of Object.entries(motion.duration)) {
     it(`duration --bk-duration-${name} matches`, () => {

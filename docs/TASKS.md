@@ -3,8 +3,8 @@
 **Updated:** 2026-11-10 (owner list at the top, after the catalogue load); 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 > **Status note, 2026-12-14.** Work since 6 Dec is in `docs/IMPROVEMENT_LOG.md` ("Cycle 2026-12-14") and
-> `docs/DECISIONS.md` D-0071 to D-0080. The ranked list of what is next is the backlog at the end of that cycle entry;
-> the sections below are older and may list done items. Model and merge rules: D-0080. Owner-only items are unchanged.
+> `docs/DECISIONS.md` D-0071 to D-0081. The ranked list of what is next is the backlog at the end of that cycle entry;
+> the sections below are older and may list done items. Model and merge rules: D-0081. Owner-only items are unchanged.
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
