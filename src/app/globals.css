@@ -867,6 +867,38 @@ html.bk-vt-results::view-transition-new(root) {
   }
 }
 
+/*
+ * A scroll-linked background (D-0078). `ScrollBackdrop` sets `data-active` (an
+ * index) on `.bk-backdrop` as its band is scrolled; the matching slide shows
+ * and the rest hide. With no script, or under reduced motion, `data-active` is
+ * never set, so the first slide shows and nothing moves. The fade is opacity
+ * only, three times the slow token, so the swap reads as a slow dissolve.
+ */
+.bk-backdrop-slide {
+  opacity: 0;
+}
+
+.bk-backdrop-slide[data-slide="0"] {
+  opacity: 1;
+}
+
+.bk-backdrop[data-active] .bk-backdrop-slide {
+  opacity: 0;
+}
+
+.bk-backdrop[data-active="0"] .bk-backdrop-slide[data-slide="0"],
+.bk-backdrop[data-active="1"] .bk-backdrop-slide[data-slide="1"],
+.bk-backdrop[data-active="2"] .bk-backdrop-slide[data-slide="2"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bk-backdrop-slide {
+    transition: opacity calc(var(--bk-duration-slow) * 3)
+      var(--bk-ease-standard);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .bk-lift {
     transition: translate var(--bk-duration-slow) var(--bk-ease-emphasised);
@@ -1045,16 +1077,15 @@ html.bk-vt-results::view-transition-new(root) {
   --bk-accent-2-ink: #2a1700;
   --bk-accent-2-strong: #8a4b00;
   --bk-accent-2-subtle: #fdebc8;
-  --bk-shadow-card:
-    0 1px 2px rgb(26 20 22 / 0.06), 0 8px 20px -10px rgb(26 20 22 / 0.18);
+  /* No resting shadow: a static card is separated by its hairline. */
+  --bk-shadow-card: none;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bk-accent-2: #f2b84b;
     --bk-accent-2-strong: #f2b84b;
     --bk-accent-2-subtle: #3a2808;
-    --bk-shadow-card:
-      0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+    --bk-shadow-card: none;
   }
 }
 @theme inline {
