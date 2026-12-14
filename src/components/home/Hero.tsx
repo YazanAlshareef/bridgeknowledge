@@ -36,6 +36,12 @@ import { HOME_COPY } from "./home-copy";
  * the page by it.
  */
 
+/**
+ * The word the headline underlines (D-0080): "guessing" in English, "فاهم" in
+ * Arabic. Both are the fifth word, so one index serves both languages.
+ */
+const ACCENT_WORD = 4;
+
 /** Serve the two files we made rather than the image optimiser's: the smallest that is wide enough. */
 function heroLoader({ width }: { width: number }): string {
   const { files } = HERO_PHOTO;
@@ -71,7 +77,7 @@ export function Hero({
   });
 
   return (
-    <section className="bg-band text-band-ink relative isolate overflow-hidden">
+    <section className="bg-band text-band-ink bk-grain relative isolate overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- the optimiser is bypassed on purpose (heroLoader) */}
       <img {...image} alt={image.alt} />
       <div
@@ -90,6 +96,7 @@ export function Hero({
           size="display"
           className="mt-4 max-w-4xl"
           text={copy.title}
+          accentWord={ACCENT_WORD}
         />
         <p className="text-band-muted mt-6 max-w-2xl text-lg leading-relaxed">
           {copy.lead}
