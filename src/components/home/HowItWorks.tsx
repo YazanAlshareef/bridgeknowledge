@@ -62,10 +62,10 @@ export function HowItWorks({ locale }: { locale: Locale }) {
           ))}
         </ol>
 
-        <p className="text-band-muted mt-10 text-xs leading-relaxed">
+        <p className="text-band-muted mt-10 text-sm leading-relaxed">
           <Link
             href="/photo-credits"
-            className="hover:text-band-ink underline underline-offset-4"
+            className="hover:text-band-ink inline-block py-1.5 underline underline-offset-4"
           >
             {copy.backdropCredit}
           </Link>
