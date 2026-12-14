@@ -618,7 +618,8 @@ describe("sensitive data is redacted BEFORE it is stored", () => {
       FAKE_KEY,
       "abcDEF1234567890xyz",
       "1111 1111 1111",
-      "4111",
+      // Not the bare "4111": a random UUID in the stored rows can contain it by chance.
+      "4111 1111",
       "should-never-be-stored-123",
       "hunter2hunter2",
       "also-never-stored-456",
