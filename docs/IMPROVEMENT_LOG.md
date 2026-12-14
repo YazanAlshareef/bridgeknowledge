@@ -513,3 +513,46 @@ three CI-starting pushes a day after a green local `pnpm verify:all`.
 | 8    | FAQ per country on the destination page, answers drawn from our own catalogue and visa pages, in English and Arabic                         | G14, G15 | M      |
 
 **Could not read or check:** Masiratna has no country, city, school or price pages (Australia only), so those comparisons are blank. The LSI quote wizard was not entered (the first step asks for residence; no booking was started). LSI desktop motion was not judged beyond static screenshots. Our live site was unreachable, so our column comes from the code and the log.
+
+## Cycle 2026-12-14: catch-up after the verification of the process
+
+Why this entry exists: a verification on 2026-12-14 found this log had no entry after 6 Dec although about 20 PRs
+merged. This one fills the gap from the merge record; it is written from `git log` and the PR list, not from the cycle
+sessions' own transcripts (which were not read).
+
+**Merged since the last entry (all merged, CI green on the five required jobs where checked):** 78 open the site
+before the legal rows (D-0071); 79 error reporting, uptime docs, restore runbook; 80 transactional email (needs env
+vars to go live); 81 agent watch (D-0074); 82 separate admin address (D-0075); 84 five UX fixes and a flaky
+admin-2fa test fix (folded into 86); 87 scroll reveals (D-0076); 88 hide demo steps on drafts, Arabic course names;
+89 About stories data (loader still inert, nothing loaded); 90 safer page-check scripts; 91 motion M1; 92 agent
+access guard tests; 93 review follow-ups; 94 pure-helper tests; 95 PR template for the merge gate; 96 parallel
+notice sends; 97 colour and shadow polish; 98 redesign plan; 99 Ink and oxblood palette, no gradients (D-0077);
+100 photos for 23 more cities and 7 countries; 101 scroll-linked background (D-0078); 102 calm UI pass; 103 human UI
+pass (D-0079).
+
+**Process gaps found (verification of 2026-12-14):** PR 77 merged with no normal CI on its head; PR 75 merged after a
+failing job; no recorded fresh-session review for PRs 94 to 103; no Monitor agent; the 5-hourly prompt named a branch
+that does not exist and an old model rule; the daily run depended on a stored prompt that could not be read; this log,
+`docs/TASKS.md` and `docs/MVP_READINESS.md` were stale.
+
+**Done this cycle:** D-0080 (models, the gate binds the cycle, Monitor, no fixed branch); `.claude/agents/monitor.md`
+and `docs/agents/MONITOR.md`; `docs/agents/DAILY_RUN_PROMPT.md`; the review of PRs 94 to 103 recorded in
+`docs/reviews/2026-12-14-prs-94-103.md` (0 High, 4 Medium, all fixed); both scheduled prompts rewritten to follow
+D-0080; TASKS and MVP_READINESS dated.
+
+**Lesson.** A merge record shows that work happened, not that the gate was met. Reviews have to be written down at the
+time, in the repo, or the audit cannot tell a skipped review from a missing note.
+
+**Workflow improvement (applies from the next cycle).** Before merging, the cycle writes its review record to
+`docs/reviews/` and runs the Monitor; a PR with no review file and no green exact-head CI is not merged.
+
+**Backlog (ranked, owner: the next cycle unless noted).**
+
+1. Finish browser journeys on a local build for the admin portal and key flows with seeded test accounts (the cloud
+   session cannot type real passwords on production).
+2. Agent-link edge cases in `tests/unit/linked-students.test.ts` (agent revoked and pending; null user id).
+3. `field.ts` invalid ring as a token; `@source not` for docs in Tailwind; `https://` for two CC0 licence URLs.
+4. PR template: add "could an Android app call this" and "reviewed by a fresh session".
+5. Check `/countries`, `/cities`, `/en`, `/ar` return 404 by design, and the hero/footer photo label.
+6. Owner-only, parked: legal entity, terms and privacy review, native Arabic read, school photo permissions, domain,
+   paid hosting, email provider, backup restore test, Sentry key check, About-story load.
