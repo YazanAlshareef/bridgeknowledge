@@ -85,4 +85,12 @@ describe("sendEachIndependently", () => {
     expect(result).toEqual({ handed: 12, failed: 0 });
     expect(peak).toBeLessThanOrEqual(5);
   });
+
+  it("counts a skipped send as neither handed nor failed", async () => {
+    const result = await sendEachIndependently([1], async () => ({
+      status: "skipped",
+      reason: "not_configured",
+    }));
+    expect(result).toEqual({ handed: 0, failed: 0 });
+  });
 });

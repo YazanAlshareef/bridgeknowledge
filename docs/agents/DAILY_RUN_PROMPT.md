@@ -1,6 +1,6 @@
 # Daily run: standing instructions
 
-This file replaces the stored prompt of the old scheduled task (`trig_01F8...`), which can no longer be read. A fresh
+This file replaces the stored prompt of an old scheduled task that can no longer be read. A fresh
 session reads this file, then carries it out. Last reviewed 2026-12-14 (D-0081).
 
 ## Start
@@ -24,7 +24,7 @@ session reads this file, then carries it out. Last reviewed 2026-12-14 (D-0081).
 
 ## Merge
 
-Only when `AGENTS.md` section 13 is met: a review by a session that did not write the change is recorded in
+Only when `AGENTS.md` section 13 is met in full (including Quinn's review; the co-owner's standing approval covers the human decision only): a review by a session that did not write the change is recorded in
 `docs/reviews/`, no High or Medium finding is open, CI is green on the exact head commit, and the base is current.
 Never skip, weaken or bypass auth, tests, CI or branch protection. No force-push, no `reset --hard`.
 

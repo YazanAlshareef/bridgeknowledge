@@ -24,10 +24,12 @@ A verification of 2026-12-14 also found no Monitor agent and a cycle prompt that
    Sonnet alone does work that touches security, authorisation, migrations, money, data loads or code review. A
    worker never reviews its own work. A worker task names the exact files, the exact change, the test to write first
    and the command that proves it; if Haiku gets a task wrong twice, Sonnet takes it over.
-2. **The gate applies to the cycle.** `AGENTS.md` section 13 binds the 5-hourly cycle and the daily run like any
-   other builder. A merge needs: no open High or Medium review finding from a session that did not write the change,
-   CI green on the exact head commit (a `[skip ci]` head does not count), and a current base. A review is recorded in
-   `docs/reviews/`. The co-owner's standing approval removes the need to ask; it does not remove the gate.
+2. **The gate applies to the cycle, in full.** `AGENTS.md` section 13 is unchanged and binds the 5-hourly cycle and
+   the daily run like any other builder: builder, fresh-session review, Quinn's findings, human decision. D-0081 only
+   adds what the cycle must also show: the review is recorded in `docs/reviews/`, no High or Medium finding is open,
+   CI is green on the exact head commit (a `[skip ci]` head does not count), and the base is current. The co-owner's
+   standing approval stands in for step 4 (the human decision), as they gave it; it does not stand in for steps 2
+   and 3. Where Quinn's review has not happened, the PR is left ready and the blocker is reported, not merged.
 3. **Monitor agent.** For every large task the lead starts one Monitor (Sonnet, high effort, read-only; definition in
    `.claude/agents/monitor.md`, procedure in `docs/agents/MONITOR.md`). It reports to the lead and, after each cycle,
    the lead records one lesson and one workflow improvement in `docs/IMPROVEMENT_LOG.md`.
