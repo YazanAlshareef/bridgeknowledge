@@ -847,7 +847,9 @@ body:has([data-action-bar]) [data-toast-region] {
 @media (prefers-reduced-motion: no-preference) {
   .bk-magnet > * {
     translate: var(--bk-mx, 0) var(--bk-my, 0);
-    transition: translate var(--bk-duration-fast) var(--bk-ease-standard);
+    transition:
+      translate var(--bk-duration-fast) var(--bk-ease-standard),
+      scale var(--bk-duration-fast) var(--bk-ease-standard);
   }
 }
 
