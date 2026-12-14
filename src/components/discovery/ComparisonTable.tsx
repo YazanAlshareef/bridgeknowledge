@@ -218,13 +218,12 @@ export function ComparisonTable({
 
   // A row no compared school publishes says nothing about the comparison, so it
   // is dropped. A single school keeps every row: "not published" is its answer.
+  const hiddenForAll = (row: Row) => {
+    const { unpublished } = row;
+    return unpublished !== undefined && schools.every((s) => unpublished(s));
+  };
   const visibleRows =
-    schools.length >= 2
-      ? rows.filter(
-          (row) =>
-            !row.unpublished || !schools.every((s) => row.unpublished!(s)),
-        )
-      : rows;
+    schools.length >= 2 ? rows.filter((row) => !hiddenForAll(row)) : rows;
 
   return (
     <div dir={direction(locale)} lang={locale}>
