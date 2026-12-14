@@ -359,7 +359,7 @@ function StateLabel({
   return (
     <span
       className={cn(
-        "text-eyebrow font-semibold uppercase rtl:tracking-normal rtl:normal-case",
+        "text-eyebrow font-semibold",
         state === "blocked"
           ? "text-danger"
           : state === "current"

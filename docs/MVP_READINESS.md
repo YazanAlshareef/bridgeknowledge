@@ -2,6 +2,12 @@
 
 One page. Two different questions, answered separately. Status is as of **10 Nov 2026**, on `main` (`b81cf9b`).
 
+> **2026-12-14 status note.** The site is public and indexable (D-0071, owner decision of 6 Dec); the access gate is
+> off; the admin area is on its own address (D-0075). Health on 14 Dec: 49 published schools. Part B below (legal
+> entity, lawyer-reviewed terms and privacy, native Arabic read, email provider live, backup restore test, monitoring
+> check) is **still owner-only and still open**. Dates and commit hash in the line above are from 10 Nov and are not
+> re-verified; nothing in this file has been checked against Vercel, Neon, Sentry or Resend by an agent.
+
 Labels: VERIFIED = read in this repository; REPORTED = someone told us (the builder has no access to Vercel or Neon);
 UNVERIFIED = nobody has checked. Status words: **done**, **not done**, **owner-only** (only the owner or a professional
 can do it; the code cannot).

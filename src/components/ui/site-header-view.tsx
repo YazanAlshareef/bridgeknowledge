@@ -384,7 +384,7 @@ export function SiteHeaderView({
 
 function MobileHeading({ children }: { children: string }) {
   return (
-    <p className="text-eyebrow text-ink-muted mt-6 mb-1 px-3 font-medium uppercase rtl:tracking-normal">
+    <p className="text-eyebrow text-ink-muted mt-6 mb-1 px-3 font-medium">
       {children}
     </p>
   );

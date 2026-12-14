@@ -157,9 +157,7 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="text-eyebrow text-band-muted font-medium uppercase rtl:tracking-normal">
-        {title}
-      </p>
+      <p className="text-eyebrow text-band-muted font-medium">{title}</p>
       <div className="mt-3 flex flex-col items-start gap-1">{children}</div>
     </div>
   );

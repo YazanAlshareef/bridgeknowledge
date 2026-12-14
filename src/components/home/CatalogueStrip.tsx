@@ -53,7 +53,7 @@ export function CatalogueStrip({
       <Container className="pb-16 sm:pb-20">
         <h2
           id="catalogue-heading"
-          className="text-eyebrow text-ink-muted mb-4 font-semibold uppercase rtl:tracking-normal rtl:normal-case"
+          className="text-eyebrow text-ink-muted mb-4 font-semibold"
         >
           {copy.statsLabel}
         </h2>

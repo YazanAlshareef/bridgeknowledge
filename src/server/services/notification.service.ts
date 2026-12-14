@@ -46,18 +46,42 @@ interface Recipient {
   preferredLocale: string;
 }
 
+/** At most this many sends in flight at once (email providers rate-limit). */
+const SEND_BATCH_SIZE = 5;
+
+function outcomeOf(value: unknown): "handed" | "failed" | "skipped" {
+  const status = (value as { status?: unknown } | null | undefined)?.status;
+  if (status === "failed") return "failed";
+  if (status === "skipped") return "skipped";
+  return "handed";
+}
+
 /**
- * Runs `send` for every item at once and waits for all of them to settle.
- * A rejection is counted, never rethrown, so one failure cannot stop the
- * rest from being sent. Exported for tests.
+ * Runs `send` for every item, a few at a time, and waits for all of them to
+ * settle. A rejection is counted, never rethrown, so one failure cannot stop
+ * the rest. The transport never throws: it resolves `{ status: "failed" }`
+ * or `{ status: "skipped" }`, so those results are read too. `handed` is
+ * only what the transport accepted. Exported for tests.
  */
 export async function sendEachIndependently<T>(
   items: readonly T[],
   send: (item: T) => Promise<unknown>,
 ): Promise<{ handed: number; failed: number }> {
-  const outcomes = await Promise.allSettled(items.map((item) => send(item)));
-  const handed = outcomes.filter((o) => o.status === "fulfilled").length;
-  return { handed, failed: outcomes.length - handed };
+  let handed = 0;
+  let failed = 0;
+  for (let i = 0; i < items.length; i += SEND_BATCH_SIZE) {
+    const batch = items.slice(i, i + SEND_BATCH_SIZE);
+    const outcomes = await Promise.allSettled(batch.map((item) => send(item)));
+    for (const o of outcomes) {
+      if (o.status === "rejected") failed += 1;
+      else {
+        const r = outcomeOf(o.value);
+        if (r === "handed") handed += 1;
+        else if (r === "failed") failed += 1;
+      }
+    }
+  }
+  return { handed, failed };
 }
 
 export class NotificationService {

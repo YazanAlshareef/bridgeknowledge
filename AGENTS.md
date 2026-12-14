@@ -412,3 +412,7 @@ Nothing reaches `main` until all four of these have happened, in order.
 
 No step is skippable because a change looks small. Step 2 exists precisely for
 the changes that look small enough to skip it for.
+
+The gate binds scheduled cycles and daily runs the same as any builder, and the
+review is written to `docs/reviews/`. Which model plans, which works and which
+reviews, and the Monitor agent, are in `docs/DECISIONS.md` D-0081.

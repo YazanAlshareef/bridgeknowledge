@@ -1162,15 +1162,12 @@ html.bk-vt-results::view-transition-new(root) {
   --bk-accent-2-ink: #2a1700;
   --bk-accent-2-strong: #8a4b00;
   --bk-accent-2-subtle: #fdebc8;
-  /* No resting shadow: a static card is separated by its hairline. */
-  --bk-shadow-card: none;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bk-accent-2: #f2b84b;
     --bk-accent-2-strong: #f2b84b;
     --bk-accent-2-subtle: #3a2808;
-    --bk-shadow-card: none;
   }
 }
 @theme inline {
@@ -1178,7 +1175,6 @@ html.bk-vt-results::view-transition-new(root) {
   --color-accent-2-ink: var(--bk-accent-2-ink);
   --color-accent-2-strong: var(--bk-accent-2-strong);
   --color-accent-2-subtle: var(--bk-accent-2-subtle);
-  --shadow-card: var(--bk-shadow-card);
 }
 
 /*
@@ -1212,4 +1208,13 @@ html.bk-vt-results::view-transition-new(root) {
   --color-dept-support: var(--bk-dept-support);
   --color-dept-operations: var(--bk-dept-operations);
   --color-dept-engineering: var(--bk-dept-engineering);
+}
+
+/*
+ * Arabic h1 needs more line height than the Latin one. The home hero (display
+ * size) stays tight on purpose: the Search button must sit inside a 390x844
+ * first screen (tests/e2e/motion.spec.ts).
+ */
+[dir="rtl"] .text-h1 {
+  line-height: 1.25;
 }

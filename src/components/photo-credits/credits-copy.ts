@@ -28,7 +28,7 @@ const en: CreditsCopy = {
   tableLicence: "Licence",
   tableSource: "Original",
   source: "Wikimedia Commons",
-  note: "We resized and cropped each photograph to fit the tile. A photograph under CC BY-SA keeps that licence; the licence applies to the photograph file only, not to the rest of this site.",
+  note: "We resized, cropped and converted each photograph to WebP to fit the tile. A photograph under CC BY-SA keeps that licence; the licence applies to the photograph file only, not to the rest of this site.",
 };
 
 const ar: CreditsCopy = {
@@ -45,7 +45,7 @@ const ar: CreditsCopy = {
   tableLicence: "الرخصة",
   tableSource: "الأصل",
   source: "ويكيميديا كومنز",
-  note: "غيّرنا حجم كل صورة وقصصناها لتناسب البطاقة. الصورة المنشورة برخصة \u2066CC BY-SA\u2069 تبقى بهذه الرخصة، وتسري الرخصة على ملف الصورة فقط، لا على بقية الموقع.",
+  note: "غيّرنا حجم كل صورة وقصصناها وحوّلناها إلى صيغة ⁦WebP⁩ لتناسب البطاقة. الصورة المنشورة برخصة \u2066CC BY-SA\u2069 تبقى بهذه الرخصة، وتسري الرخصة على ملف الصورة فقط، لا على بقية الموقع.",
 };
 
 export const CREDITS_COPY: Record<Locale, CreditsCopy> = { en, ar };
