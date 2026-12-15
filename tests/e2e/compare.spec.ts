@@ -82,7 +82,13 @@ async function savedTwo(
   browser: Browser,
   baseURL: string | undefined,
   options: { width: number; height: number; locale: "en" | "ar" },
-): Promise<{ page: Page; context: BrowserContext; names: string[] }> {
+): Promise<{
+  page: Page;
+  context: BrowserContext;
+  names: string[];
+  /** Fact rows the table and each card show for these two schools. */
+  expectedRows: number;
+}> {
   const context = await browser.newContext({
     viewport: { width: options.width, height: options.height },
   });
@@ -125,6 +131,10 @@ async function savedTwo(
   const picked = listed.body.data.data.slice(0, 2) as Array<{
     id: string;
     name: string;
+    lessonsPerWeek: { min: number; max: number } | null;
+    weeks: { min: number; max: number | null } | null;
+    ageRange: { min: number | null; max: number | null } | null;
+    courseTypes: string[];
   }>;
   for (const school of picked) {
     const saved = await call("POST", "/api/v1/shortlist", {
@@ -132,7 +142,25 @@ async function savedTwo(
     });
     expect(saved.status).toBe(201);
   }
-  return { page, context, names: picked.map((school) => school.name) };
+
+  // The compare page hides a fact no compared school publishes (PR 109), so the row count depends on the picked schools' data, not on a
+  // fixed number. Each predicate is true when the fact is unpublished.
+  const unpublishedFacts = [
+    (school: (typeof picked)[number]) => !school.lessonsPerWeek,
+    (school: (typeof picked)[number]) => !school.weeks,
+    (school: (typeof picked)[number]) => !school.ageRange,
+    (school: (typeof picked)[number]) => school.courseTypes.length === 0,
+  ];
+  const hiddenRows = unpublishedFacts.filter((unpublished) =>
+    picked.every(unpublished),
+  ).length;
+
+  return {
+    page,
+    context,
+    names: picked.map((school) => school.name),
+    expectedRows: 8 - hiddenRows,
+  };
 }
 
 const overflowOf = (page: Page) =>
@@ -149,10 +177,11 @@ test.describe("compare layouts", () => {
         browser,
         baseURL,
       }) => {
-        const { page, context, names } = await savedTwo(browser, baseURL, {
-          ...size,
-          locale,
-        });
+        const { page, context, names, expectedRows } = await savedTwo(
+          browser,
+          baseURL,
+          { ...size, locale },
+        );
         await page.goto("/compare");
 
         // No table below lg: the cards are the comparison.
@@ -165,7 +194,7 @@ test.describe("compare layouts", () => {
         }
         // Each card is the same fact rows as a description list.
         const firstCard = page.locator("main article").first();
-        await expect(firstCard.locator("dt")).toHaveCount(8);
+        await expect(firstCard.locator("dt")).toHaveCount(expectedRows);
         await expect(page.locator("html")).toHaveAttribute(
           "dir",
           locale === "ar" ? "rtl" : "ltr",
@@ -180,10 +209,11 @@ test.describe("compare layouts", () => {
       browser,
       baseURL,
     }) => {
-      const { page, context, names } = await savedTwo(browser, baseURL, {
-        ...DESKTOP,
-        locale,
-      });
+      const { page, context, names, expectedRows } = await savedTwo(
+        browser,
+        baseURL,
+        { ...DESKTOP, locale },
+      );
       await page.goto("/compare");
 
       const table = page.getByRole("table");
@@ -194,7 +224,7 @@ test.describe("compare layouts", () => {
         await expect(table.getByRole("link", { name })).toBeVisible();
       }
       // One row per fact, and each school's header carries its city tile.
-      await expect(table.getByRole("rowheader")).toHaveCount(8);
+      await expect(table.getByRole("rowheader")).toHaveCount(expectedRows);
       // The picture is decorative inside a header (the column is named by the
       // school alone, W9), so it is not in the accessibility tree.
       await expect(table.locator("[data-band]")).toHaveCount(2);
