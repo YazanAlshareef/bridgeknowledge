@@ -39,12 +39,10 @@ workflow; do not stop after the code to ask whether to commit or push.
    histories, merge bases, migrations and docs first and combine them through
    one integration branch or PR. Do not assume the newest branch contains the
    earlier ones.
-6. **Merging to `main`:** only when every check below passes **and** the merge
-   gate in `AGENTS.md` section 13 is met, which includes review by a fresh
-   session that did not write the change. A builder cannot satisfy that for
-   its own branch, so for its own work Claude Code leaves a PR ready for
-   review and says exactly what is blocking. Never bypass a required review,
-   branch protection or CI check.
+6. **Merging to `main`:** when a unit of work is finished, merge it without
+   asking (D-0082). It needs every check below to pass, CI green on the exact
+   head and a current base. A fresh review is advisory, not a blocker. Never
+   bypass branch protection or a CI check.
 7. **Quality gates** (use the real scripts in `package.json`): `pnpm verify:all`
    always; `pnpm test:e2e` when `src/app/` or user journeys changed; migration
    drift check (`pnpm db:generate` must report no changes). Fix failures your
