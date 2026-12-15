@@ -20,7 +20,7 @@ One Monitor per large task. A large task is anything that opens more than one PR
 5. Model rules: no Haiku on security, authorisation, migrations, money, data loads or review; no worker reviewing its
    own work.
 6. Wasted effort: reruns with no code change, duplicate work, two workers on the same files.
-7. Merge gate (`AGENTS.md` section 13): review recorded in `docs/reviews/`, CI green on the exact head, base current.
+7. Merge condition (D-0082): local gate passed, CI green on the exact head, base current. A review is advisory.
 
 ## Report format
 

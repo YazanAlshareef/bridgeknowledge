@@ -393,6 +393,10 @@ cannot run — no database, no checkout — reports findings, not an approval.
 
 ## 13. The merge gate
 
+> **Superseded on 2026-12-15 by `docs/DECISIONS.md` D-0082.** Steps 2 to 4 below are no longer required to merge: the lead
+> merges when the work is finished, CI is green on the exact head and the base is current. The text is kept as the
+> record of what the gate was.
+
 Nothing reaches `main` until all four of these have happened, in order.
 
 1. **A Claude Code session builds the change**, runs the full gate against a
@@ -413,6 +417,6 @@ Nothing reaches `main` until all four of these have happened, in order.
 No step is skippable because a change looks small. Step 2 exists precisely for
 the changes that look small enough to skip it for.
 
-The gate binds scheduled cycles and daily runs the same as any builder, and the
-review is written to `docs/reviews/`. Which model plans, which works and which
-reviews, and the Monitor agent, are in `docs/DECISIONS.md` D-0081.
+Which model plans, which works and which reviews, and the Monitor agent, are in
+`docs/DECISIONS.md` D-0081. Whether a review is needed before a merge is D-0082
+(it is not; a review is advisory).

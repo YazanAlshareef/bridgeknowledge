@@ -8,6 +8,36 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0082 — No review gate: the lead merges when a unit of work is finished
+
+**Status:** Accepted on the co-owner's instruction, 2026-12-15 (their own words: "I don't want a merge gate. I want
+you to merge whenever you finish a new feature or something"). Supersedes D-0081 item 2 and `AGENTS.md` section 13
+steps 2 to 4. D-0081 items 1, 3 and 4 (models, Monitor agent, cycle branch) stand.
+
+**Context.** D-0081 bound the 5-hourly cycle to the four-step gate. The co-owner, who is the human developer the gate
+names in step 4, decided the gate costs more than it protects at this stage and asked for it to go.
+
+**Decided.**
+
+1. **Merge when finished.** When a unit of work (a feature, a fix, a doc change) is done, the lead merges its pull
+   request without asking and without waiting for a fresh-session review, Quinn's review or a human tap.
+2. **What still has to be true to merge** (these are not a review gate; merging red or stale code only breaks
+   Production): the checks `pnpm verify:all` (and `pnpm test:e2e` when `src/app/` changed) passed locally and were
+   reported honestly, CI is green on the exact head commit, and the base is current. A PR is still opened so CI
+   runs; no direct push to `main`.
+3. **Reviews become advisory.** A fresh review is still worth running for security, authorisation, migrations, money
+   and data loads (Sonnet alone does these, per D-0081 item 1). It is recorded in `docs/reviews/` when it is run, and
+   a finding is fixed or listed as a follow-up, but it does not block the merge.
+4. **Unchanged hard limits.** Never weaken or bypass authentication, authorisation, tests, CI or branch protection;
+   no force-push, no `reset --hard`; no secrets in chat, files or commits; and the owner-only items stay owner-only
+   (spending money, contacting schools or customers, legal and company decisions, owner-only Vercel or domain
+   settings).
+
+**Cost.** A bad change can reach Production without a second pair of eyes. Rollback is a revert PR; CI and the local
+gate are now the only automatic checks, so the lead must still read its own diff before merging.
+
+---
+
 ## D-0081 — Models, the merge gate for scheduled cycles, and the Monitor agent
 
 **Status:** Accepted on the co-owner's instruction, 2026-12-14. Replaces the earlier "Opus plans" rule everywhere it
