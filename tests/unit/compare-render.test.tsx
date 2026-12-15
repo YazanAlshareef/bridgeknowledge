@@ -7,6 +7,7 @@ import {
   COMPARE_COPY,
   collectCompareText,
 } from "@/components/discovery/compare-copy";
+import { DISCOVERY_COPY } from "@/components/discovery/search-copy";
 import { ToastProvider } from "@/components/ui/toast";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 import { parityGap } from "./copy-parity";
@@ -81,7 +82,9 @@ function layouts(html: string) {
     html.indexOf("<table"),
     html.indexOf("</table>") + "</table>".length,
   );
-  return { table };
+  // The cards are the last element the component draws, so they run to the end.
+  const cards = html.slice(html.indexOf('<ul aria-label="Saved schools"'));
+  return { table, cards };
 }
 
 describe("ComparisonTable layouts", () => {
@@ -221,10 +224,10 @@ describe("facts and accreditations", () => {
     );
   });
 
-  it("says not published for ages (never no limit) and not specified for lessons", () => {
+  it("says not published, never not specified, for facts a school has not published", () => {
     expect(html).toContain("Not published by the school");
     expect(html).not.toContain("No age limit");
-    expect(html).toContain("Not specified");
+    expect(html).not.toContain("Not specified");
     expect(html).toContain("All levels");
     expect(html).not.toContain("null");
     expect(html).not.toContain("undefined");
@@ -326,6 +329,228 @@ describe("one school, and none", () => {
     expect(render(<ComparisonTable schools={[]} locale="en" />)).not.toContain(
       "<table",
     );
+  });
+});
+
+describe("rows unpublished for every compared school are hidden", () => {
+  const card = DISCOVERY_COPY.en.card;
+
+  /** The row labels of the desktop table, in order. */
+  const rowLabels = (table: string) =>
+    [...table.matchAll(/<th[^>]*scope="row"[^>]*>([\s\S]*?)<\/th>/g)].map(
+      (match) => match[1]!.replace(/<[^>]+>/g, ""),
+    );
+
+  /** A school with its weeks unset: the type says non-null, the data may not. */
+  const noWeeks = (school: SchoolSearchResult) =>
+    ({ ...school, weeks: null }) as unknown as SchoolSearchResult;
+
+  it("hides the lessons row when no compared school publishes lessons a week", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, lessonsPerWeek: null },
+          { ...multi, lessonsPerWeek: null },
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.lessons);
+    expect(html).not.toContain(card.lessons);
+    // A row that at least one school publishes stays.
+    expect(rowLabels(table)).toContain(card.length);
+  });
+
+  it("keeps the lessons row when one school publishes it, and marks the other not published", () => {
+    const html = render(<ComparisonTable schools={schools} locale="en" />);
+    const { table } = layouts(html);
+    expect(rowLabels(table)).toContain(card.lessons);
+    const lessonsRow = table
+      .split("<tr")
+      .find((chunk) => chunk.includes(`>${card.lessons}</th>`))!;
+    expect(lessonsRow).toContain("15–20");
+    expect(lessonsRow).toContain("Not published by the school");
+  });
+
+  it("shows a single school's unpublished lessons row as not published", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[{ ...base, lessonsPerWeek: null }]}
+        locale="en"
+      />,
+    );
+    expect(html).toContain(card.lessons);
+    expect(html).toContain("Not published by the school");
+  });
+
+  it("a single school with none of the four optional facts shows all four rows, each as not published or as its value", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          {
+            ...noWeeks(base),
+            lessonsPerWeek: null,
+            ageRange: null,
+            courseTypes: [],
+          },
+        ]}
+        locale="en"
+      />,
+    );
+    for (const label of [
+      card.lessons,
+      card.length,
+      card.ages,
+      card.courseTypes,
+    ]) {
+      expect(html).toContain(`>${label}</dt>`);
+    }
+    expect(html).not.toContain("<table");
+  });
+
+  it("in the card layout, the lessons fact shows the range for the school that publishes it and not published for the other", () => {
+    const { cards } = layouts(
+      render(<ComparisonTable schools={schools} locale="en" />),
+    );
+    const articles = cards.match(/<article[\s\S]*?<\/article>/g)!;
+    expect(articles).toHaveLength(2);
+    const factValue = (article: string, label: string) => {
+      expect(article).toContain(`>${label}</dt>`);
+      const after = article.slice(article.indexOf(`>${label}</dt>`));
+      return after
+        .match(/<dd[^>]*>([\s\S]*?)<\/dd>/)![1]!
+        .replace(/<[^>]+>/g, "");
+    };
+    expect(factValue(articles[0]!, card.lessons)).toBe("15–20");
+    expect(factValue(articles[1]!, card.lessons)).toBe(
+      "Not published by the school",
+    );
+  });
+
+  it("with three schools, the lessons row is kept when only the third publishes it", () => {
+    const third: SchoolSearchResult = {
+      ...base,
+      id: "00000000-0000-0000-0000-000000000003",
+      slug: "paris-school",
+      name: "Paris School",
+      city: { id: "c3", nameEn: "Paris", nameAr: "باريس", slug: "paris" },
+      country: {
+        code: "fr",
+        nameEn: "France",
+        nameAr: "فرنسا",
+        slug: "france",
+      },
+      lessonsPerWeek: { min: 10, max: 12 },
+    };
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, lessonsPerWeek: null },
+          { ...multi, lessonsPerWeek: null },
+          third,
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).toContain(card.lessons);
+    const lessonsRow = table
+      .split("<tr")
+      .find((chunk) => chunk.includes(`>${card.lessons}</th>`))!;
+    expect(lessonsRow).toContain("10–12");
+    expect(lessonsRow.match(/Not published by the school/g)).toHaveLength(2);
+  });
+
+  it("with three schools, the lessons row is hidden when all three leave it unpublished", () => {
+    const third: SchoolSearchResult = {
+      ...base,
+      id: "00000000-0000-0000-0000-000000000003",
+      slug: "paris-school",
+      name: "Paris School",
+      lessonsPerWeek: null,
+    };
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, lessonsPerWeek: null },
+          { ...multi, lessonsPerWeek: null },
+          third,
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.lessons);
+    expect(html).not.toContain(card.lessons);
+  });
+
+  it("hides the ages row when no compared school publishes an age range", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, ageRange: null },
+          { ...multi, ageRange: null },
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.ages);
+    expect(html).not.toContain(card.ages);
+  });
+
+  it("hides the length row when no compared school publishes a length", () => {
+    const html = render(
+      <ComparisonTable schools={[noWeeks(base), noWeeks(multi)]} locale="en" />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.length);
+    expect(html).not.toContain(card.length);
+  });
+
+  it("hides the course types row when no compared school lists course types", () => {
+    const html = render(
+      <ComparisonTable
+        schools={[
+          { ...base, courseTypes: [] },
+          { ...multi, courseTypes: [] },
+        ]}
+        locale="en"
+      />,
+    );
+    const { table } = layouts(html);
+    expect(rowLabels(table)).not.toContain(card.courseTypes);
+    expect(html).not.toContain(card.courseTypes);
+  });
+});
+
+describe("unpublished rows in Arabic", () => {
+  const card = DISCOVERY_COPY.ar.card;
+
+  it("hides the Arabic lessons row when no compared school publishes lessons a week", () => {
+    const ar = renderAr(
+      <ComparisonTable
+        schools={[
+          { ...base, lessonsPerWeek: null },
+          { ...multi, lessonsPerWeek: null },
+        ]}
+        locale="ar"
+      />,
+    );
+    expect(ar).not.toContain(card.lessons);
+    expect(ar).not.toContain("غير محدد");
+  });
+
+  it("keeps the Arabic lessons row when one school publishes it, and marks the other لم ينشره المعهد", () => {
+    const ar = renderAr(<ComparisonTable schools={schools} locale="ar" />);
+    const lessonsRow = layouts(ar)
+      .table.split("<tr")
+      .find((chunk) => chunk.includes(`>${card.lessons}</th>`))!;
+    expect(lessonsRow).toBeDefined();
+    expect(lessonsRow).toContain(card.lessonsRange(15, 20));
+    expect(lessonsRow).toContain("لم ينشره المعهد");
+    expect(ar).not.toContain("غير محدد");
   });
 });
 
