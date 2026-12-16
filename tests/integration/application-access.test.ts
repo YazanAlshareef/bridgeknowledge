@@ -326,6 +326,36 @@ describe("journey steps", () => {
     ).rejects.toThrow(AppError);
   });
 
+  it("refuses a step change once the application has ended", async () => {
+    // Withdrawn and cancelled applications are over; their journey must not
+    // keep taking records (a flight "booked" on a withdrawn application).
+    const withdrawn = await service.create(owner, {
+      courseId,
+      durationWeeks: 4,
+    });
+    await service.transition(owner, withdrawn.id, "submitted");
+    await service.transition(owner, withdrawn.id, "withdrawn");
+
+    const cancelled = await service.create(owner, {
+      courseId,
+      durationWeeks: 4,
+    });
+    await service.transition(owner, cancelled.id, "cancelled");
+
+    for (const id of [withdrawn.id, cancelled.id]) {
+      const error = await service
+        .setJourneyStep(owner, id, "flight", "complete")
+        .catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(AppError);
+      expect((error as AppError).code).toBe("conflict");
+
+      const detail = await service.getById(owner, id);
+      expect(
+        detail.journey.find((step) => step.stage === "flight")?.status,
+      ).not.toBe("complete");
+    }
+  });
+
   it("always returns the nine stages in canonical order", async () => {
     // The journey is a sequence and must always read as one, whatever order
     // the database returns rows in.

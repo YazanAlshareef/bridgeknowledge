@@ -21,6 +21,8 @@ export const JOURNEY_COPY = {
       "The applicant records this step themselves. Your decisions can open it; only they mark it done.",
     afterSubmit:
       "This step opens once you submit your application. Until then there is nothing to do here.",
+    ended:
+      "This application has ended, so nothing more can be recorded on this step.",
 
     submitting: "Submitting…",
     submitApplication: "Submit application",
@@ -135,6 +137,7 @@ export const JOURNEY_COPY = {
       "مقدّم الطلب يسجّل هذه الخطوة بنفسه. يمكنك فتح قراراتك، لكنه هو من يكملها.",
     afterSubmit:
       "تُفتح هذه الخطوة بعد إرسال طلبك. لا يلزمك فعل شيء هنا قبل ذلك.",
+    ended: "انتهى هذا الطلب، فلا يمكن تسجيل شيء آخر في هذه الخطوة.",
 
     submitting: "جارٍ الإرسال…",
     submitApplication: "أرسل الطلب",

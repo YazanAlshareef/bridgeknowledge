@@ -707,6 +707,7 @@ export class ApplicationService {
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
         submittedAt: applications.submittedAt,
+        status: applications.status,
       })
       .from(applications)
       .where(eq(applications.id, applicationId))
@@ -718,6 +719,16 @@ export class ApplicationService {
     // school reads them but never marks them done on the family's behalf;
     // the school moves an application through `transition` instead.
     this.assertAccess(actor, row, "update");
+
+    // An application that has ended takes no more records. Without this, the
+    // API let a family "book" a flight on one they had withdrawn.
+    if (
+      row.status === "withdrawn" ||
+      row.status === "cancelled" ||
+      row.status === "rejected"
+    ) {
+      throw conflict("This application has ended, so it can no longer change.");
+    }
 
     await db()
       .update(applicationJourneySteps)
