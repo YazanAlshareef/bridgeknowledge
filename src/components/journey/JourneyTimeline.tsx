@@ -497,6 +497,17 @@ function StageBody({
     return <p className="text-ink-muted text-sm">{copy.afterSubmit}</p>;
   }
 
+  // A withdrawn, cancelled or rejected application takes no more records
+  // (the server refuses them too), so no button is offered.
+  if (
+    (application.status === "withdrawn" ||
+      application.status === "cancelled" ||
+      application.status === "rejected") &&
+    APPLICANT_STAGES.has(step.stage)
+  ) {
+    return <p className="text-ink-muted text-sm">{copy.ended}</p>;
+  }
+
   switch (step.stage) {
     case "discovery":
       // Already behind them by the time an application exists — nothing to do.

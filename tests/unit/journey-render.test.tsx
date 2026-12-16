@@ -77,6 +77,21 @@ describe("JourneyTimeline", () => {
     }
   });
 
+  it("offers no visa, flight or arrival action once an application has ended", () => {
+    for (const status of ["withdrawn", "cancelled", "rejected"] as const) {
+      for (const locale of ["en", "ar"] as const) {
+        const html = timeline({ status }, "student", locale);
+        expect(html).not.toContain("Simulated flight search");
+        expect(html).not.toContain("بحث رحلات تجريبي");
+        expect(html).not.toContain("Appointment date");
+        expect(html).not.toMatch(/<form/);
+        expect(
+          html.match(new RegExp(JOURNEY_COPY[locale].ended, "g")),
+        ).toHaveLength(6);
+      }
+    }
+  });
+
   it("shows the flight demo once the application is submitted (IMP-031)", () => {
     const html = timeline({ status: "submitted" });
     expect(text(html)).toContain("Simulated flight search.");
