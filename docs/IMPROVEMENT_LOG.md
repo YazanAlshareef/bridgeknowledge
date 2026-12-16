@@ -607,3 +607,11 @@ a local seeded database; then the items in the previous entry.
 - **Findings for the backlog:** (1) a withdrawn application still shows "In progress" on its stage and leaves flight, arrival and message actions enabled (server rejection not tested); (2) visa, flight and arrival actions show before an offer is accepted (product call); (3) `/account` is a 404 but nothing links to it; (4) no `loading.tsx` anywhere; (5) signed-out `/visa` and `/support` render without redirect (confirm intended).
 - **Lesson:** a worker's UI-state finding is a claim until the server rule is read; items 1 and 2 need a service-level check before any fix.
 - **Improvement:** next, read the application service rules for withdrawn status, then fix the stage text and disable actions in a tested PR.
+
+## Cycle 2026-12-16 (15:23 and 20:23 UTC runs): ended applications, `/account`
+
+- **Done (15:23, PR 114):** an application that is withdrawn, cancelled or rejected no longer takes journey records on the server, and its page shows a note instead of buttons. Integration test written first.
+- **Done (20:23):** `/account` now redirects to `/account/privacy` instead of a 404. e2e test written first (failed with 404, then passed).
+- **Correction:** the signed-in audit listed "no `loading.tsx`" as a finding. That is deliberate (ARCHITECTURE.md, DESIGN_SYSTEM.md). The audit doc and the earlier log line are corrected; no loading screen was added.
+- **Lesson:** a worker's "missing" finding must be checked against `docs/` before it becomes a backlog item. Two of the audit's five items (loading states, the `/account` 404) were either deliberate or harmless.
+- **Improvement:** next, the product call on visa/flight/arrival before an offer is accepted needs the owner's word; until then, pick data or photo work.
