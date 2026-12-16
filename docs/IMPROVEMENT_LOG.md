@@ -599,3 +599,11 @@ a local seeded database; then the items in the previous entry.
 - **Method:** Haiku worker ran the audit; Sonnet read the report and the doc. Docs only, no code changed.
 - **Lesson:** the sandbox Chromium can run a full viewport and language matrix when no connected Chrome is available, so audits need not wait for the person's browser.
 - **Improvement:** the audit found Arabic school cards show English school names (no Arabic name field in the catalogue). Backlog: decide Arabic names or a deliberate "English name" label; add a theme toggle if wanted.
+
+## Cycle 2026-12-16 (10:23 UTC run): signed-in student audit
+
+- **Done:** local signed-in audit of the student journey (register, save, compare, dashboard, three applications, withdraw, visa, support, complaints, signed-out visits). Result in `docs/design/SIGNED_IN_AUDIT.md`. No overflow, console errors or failed requests.
+- **Method:** Haiku worker ran the audit; Sonnet checked that `/account` has no page and that nothing links to it. Docs only.
+- **Findings for the backlog:** (1) a withdrawn application still shows "In progress" on its stage and leaves flight, arrival and message actions enabled (server rejection not tested); (2) visa, flight and arrival actions show before an offer is accepted (product call); (3) `/account` is a 404 but nothing links to it; (4) no `loading.tsx` anywhere; (5) signed-out `/visa` and `/support` render without redirect (confirm intended).
+- **Lesson:** a worker's UI-state finding is a claim until the server rule is read; items 1 and 2 need a service-level check before any fix.
+- **Improvement:** next, read the application service rules for withdrawn status, then fix the stage text and disable actions in a tested PR.
