@@ -592,3 +592,10 @@ on `5e61a8a`; the same suite passed 68/68 locally). Fix for its own PR: assert t
 
 **Backlog after this cycle (ranked).** 1 the flaky-test fix above; 2 real-browser audit and `docs/design/LIVE_SITE_AUDIT.md`; 3 signed-in checks on
 a local seeded database; then the items in the previous entry.
+
+## Cycle 2026-12-16 (05:23 UTC run): local browser audit
+
+- **Done:** first real-browser audit of the public pages, on a local seeded build (80 runs: 5 pages, 4 widths, en/ar, light/dark, plus no-JS `/schools`). Result in `docs/design/LIVE_SITE_AUDIT.md`: no overflow, broken images, clipped text or console errors.
+- **Method:** Haiku worker ran the audit; Sonnet read the report and the doc. Docs only, no code changed.
+- **Lesson:** the sandbox Chromium can run a full viewport and language matrix when no connected Chrome is available, so audits need not wait for the person's browser.
+- **Improvement:** the audit found Arabic school cards show English school names (no Arabic name field in the catalogue). Backlog: decide Arabic names or a deliberate "English name" label; add a theme toggle if wanted.
