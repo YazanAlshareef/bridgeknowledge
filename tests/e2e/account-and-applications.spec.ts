@@ -24,6 +24,14 @@ test.describe("protected pages", () => {
     // Next does not URL-encode a same-origin path in a query param.
     await expect(page).toHaveURL(/\/login\?next=\/dashboard/);
   });
+
+  test("/account has no page of its own, so it opens the privacy page (here: sign-in first)", async ({
+    page,
+  }) => {
+    const response = await page.goto("/account");
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/login\?next=\/account\/privacy/);
+  });
 });
 
 test.describe("registration through to an application", () => {
