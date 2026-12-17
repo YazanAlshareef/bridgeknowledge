@@ -32,7 +32,11 @@ import {
 } from "@/server/db/schema";
 import { cityNameAr } from "@/server/domain/city-names-ar";
 import type { PriceBasis } from "@/server/domain/catalogue";
-import { checkTransition } from "@/server/domain/application-status";
+import {
+  APPLICANT_STAGES,
+  applicantStageIsOpen,
+  checkTransition,
+} from "@/server/domain/application-status";
 import { computeQuote, QuoteError, type Quote } from "@/server/domain/quote";
 import {
   JOURNEY_STAGES,
@@ -728,6 +732,14 @@ export class ApplicationService {
       row.status === "rejected"
     ) {
       throw conflict("This application has ended, so it can no longer change.");
+    }
+
+    // Visa, flight, arrival and the other applicant steps open once the offer
+    // is accepted, not before.
+    if (APPLICANT_STAGES.includes(stage) && !applicantStageIsOpen(row.status)) {
+      throw conflict(
+        "This step opens once your offer is accepted, so it can't be recorded yet.",
+      );
     }
 
     await db()

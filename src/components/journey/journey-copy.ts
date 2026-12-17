@@ -23,6 +23,8 @@ export const JOURNEY_COPY = {
       "This step opens once you submit your application. Until then there is nothing to do here.",
     ended:
       "This application has ended, so nothing more can be recorded on this step.",
+    afterOffer:
+      "This step opens once you accept your offer. Until then there is nothing to do here.",
 
     submitting: "Submitting…",
     submitApplication: "Submit application",
@@ -138,6 +140,8 @@ export const JOURNEY_COPY = {
     afterSubmit:
       "تُفتح هذه الخطوة بعد إرسال طلبك. لا يلزمك فعل شيء هنا قبل ذلك.",
     ended: "انتهى هذا الطلب، فلا يمكن تسجيل شيء آخر في هذه الخطوة.",
+    afterOffer:
+      "تُفتح هذه الخطوة بعد أن تقبل عرض المعهد. لا يلزمك فعل شيء هنا قبل ذلك.",
 
     submitting: "جارٍ الإرسال…",
     submitApplication: "أرسل الطلب",

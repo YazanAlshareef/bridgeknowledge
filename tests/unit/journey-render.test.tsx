@@ -92,10 +92,41 @@ describe("JourneyTimeline", () => {
     }
   });
 
-  it("shows the flight demo once the application is submitted (IMP-031)", () => {
-    const html = timeline({ status: "submitted" });
-    expect(text(html)).toContain("Simulated flight search.");
-    expect(html).not.toContain(JOURNEY_COPY.en.afterSubmit);
+  it("shows no visa, flight or arrival action until the offer is accepted, in both languages", () => {
+    for (const status of [
+      "submitted",
+      "under_review",
+      "awaiting_documents",
+      "conditional_offer",
+      "offer_issued",
+    ] as const) {
+      for (const locale of ["en", "ar"] as const) {
+        const html = timeline({ status }, "student", locale);
+        expect(html, `${status} ${locale}`).not.toContain(
+          "Simulated flight search",
+        );
+        expect(html).not.toContain("بحث رحلات تجريبي");
+        expect(html).not.toContain("Appointment date");
+        expect(html).not.toMatch(/<form/);
+        expect(
+          html.match(new RegExp(JOURNEY_COPY[locale].afterOffer, "g")),
+        ).toHaveLength(6);
+      }
+    }
+  });
+
+  it("shows the flight demo once the offer is accepted (IMP-031)", () => {
+    for (const status of [
+      "offer_accepted",
+      "payment_pending",
+      "confirmed",
+      "enrolled",
+    ] as const) {
+      const html = timeline({ status });
+      expect(text(html), status).toContain("Simulated flight search.");
+      expect(html).not.toContain(JOURNEY_COPY.en.afterSubmit);
+      expect(html).not.toContain(JOURNEY_COPY.en.afterOffer);
+    }
   });
 
   it("marks exactly one step as current, with aria-current", () => {

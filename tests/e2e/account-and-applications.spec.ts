@@ -101,7 +101,7 @@ test.describe("registration through to an application", () => {
     await expect(page.getByText("Submitted")).toBeVisible();
   });
 
-  test("the flight stage never claims a real booking was made", async ({
+  test("the flight stage stays closed until an offer is accepted", async ({
     page,
   }) => {
     const email = uniqueEmail();
@@ -130,23 +130,15 @@ test.describe("registration through to an application", () => {
     await page.getByRole("button", { name: "Submit application" }).click();
     await expect(page.getByText(/for review/i)).toBeVisible();
 
-    // The warning has to be visible before any flight is picked — it is not
-    // a disclaimer that only shows up after committing to a choice.
-    await expect(page.getByText(/simulated flight search/i)).toBeVisible();
-    await expect(page.getByText(/no airline is connected/i)).toBeVisible();
-
-    await page
-      .getByText(/Gulf Bridge Air|Meridian Skyways|Northline Airways/)
-      .first()
-      .click();
-    await page
-      .getByRole("button", { name: /confirm this flight \(demo\)/i })
-      .click();
-
-    // The recorded note repeats that it was simulated, so the claim survives
-    // into the audit trail, not just the button copy.
+    // Visa, flight and arrival stay closed until the offer is accepted, so a
+    // submitted application shows no flight search at all, only the note.
+    // (The demo's own "simulated, no real booking" wording is checked in
+    // tests/unit/journey-render.test.tsx; reaching an accepted offer here
+    // would need a school and an administrator, as school-dashboard.spec.ts
+    // does.)
+    await expect(page.getByText(/simulated flight search/i)).toHaveCount(0);
     await expect(
-      page.getByText(/simulated, no real booking made/i),
+      page.getByText(/opens once you accept your offer/i).first(),
     ).toBeVisible();
   });
 });
