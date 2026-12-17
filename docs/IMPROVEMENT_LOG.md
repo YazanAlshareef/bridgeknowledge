@@ -615,3 +615,10 @@ a local seeded database; then the items in the previous entry.
 - **Correction:** the signed-in audit listed "no `loading.tsx`" as a finding. That is deliberate (ARCHITECTURE.md, DESIGN_SYSTEM.md). The audit doc and the earlier log line are corrected; no loading screen was added.
 - **Lesson:** a worker's "missing" finding must be checked against `docs/` before it becomes a backlog item. Two of the audit's five items (loading states, the `/account` 404) were either deliberate or harmless.
 - **Improvement:** next, the product call on visa/flight/arrival before an offer is accepted needs the owner's word; until then, pick data or photo work.
+
+## Cycle 2026-12-17 (05:23 run and the co-owner's decision): steps wait for an accepted offer
+
+- **Done:** visa, accommodation, flight, pre-departure, arrival and study open only once the offer is accepted (D-0083). Server refuses earlier with a conflict; the page shows an English and Arabic note. Unit and integration tests written first (red, then green); two e2e tests updated.
+- **Also:** no photo PR (only Hamilton, NZ lacks one, and Wikimedia search was overloaded). Docker Hub 429s failed CI on PR 115 until a real commit started a new run; the lasting fix is a Docker Hub login in the workflow.
+- **Lesson:** when a rule changes what a page shows, the e2e tests that drive that state (here a flight demo on a submitted application) need a way to reach the new state, or lose coverage. This change moved the demo's wording check to unit tests; a test helper that sets an application's status would restore the end-to-end check.
+- **Improvement:** add an e2e helper that moves an application to `offer_accepted`, then re-add the flight-demo e2e.

@@ -1,4 +1,4 @@
-import type { ApplicationStatus, UserRole } from "./enums";
+import type { ApplicationStatus, JourneyStage, UserRole } from "./enums";
 
 /**
  * Allowed application status transitions.
@@ -100,4 +100,34 @@ export function checkTransition(
     return { ok: false, reason: "role_not_permitted" };
   }
   return { ok: true };
+}
+
+/**
+ * The journey steps the applicant records themselves, from the visa on. A
+ * school reads them and never sets them.
+ */
+export const APPLICANT_STAGES: readonly JourneyStage[] = [
+  "visa",
+  "accommodation",
+  "flight",
+  "pre_departure",
+  "arrival",
+  "study",
+];
+
+const APPLICANT_STAGES_OPEN_FROM: readonly ApplicationStatus[] = [
+  "offer_accepted",
+  "payment_pending",
+  "confirmed",
+  "enrolled",
+];
+
+/**
+ * Whether the applicant's own steps (visa, flight, arrival and the rest) may
+ * be recorded yet. They open once the offer is accepted (the co-owner's
+ * decision, 2026-12-17): before that there may be no place to apply a visa
+ * for, and the steps read as promises the platform has not made.
+ */
+export function applicantStageIsOpen(status: ApplicationStatus): boolean {
+  return APPLICANT_STAGES_OPEN_FROM.includes(status);
 }

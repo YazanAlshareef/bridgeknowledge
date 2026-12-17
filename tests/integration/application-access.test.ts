@@ -306,7 +306,57 @@ describe("status transitions", () => {
 });
 
 describe("journey steps", () => {
+  it("refuses the applicant's own steps until the offer is accepted", async () => {
+    const draft = await service.create(owner, { courseId, durationWeeks: 4 });
+    for (const status of [
+      "draft",
+      "submitted",
+      "under_review",
+      "awaiting_documents",
+      "conditional_offer",
+      "offer_issued",
+    ] as const) {
+      await db()
+        .update(applications)
+        .set({ status })
+        .where(eq(applications.id, draft.id));
+
+      for (const stage of ["visa", "flight", "arrival"] as const) {
+        const error = await service
+          .setJourneyStep(owner, draft.id, stage, "complete")
+          .catch((caught: unknown) => caught);
+        expect(error, `${stage} on ${status}`).toBeInstanceOf(AppError);
+        expect((error as AppError).code).toBe("conflict");
+      }
+    }
+
+    // Once the offer is accepted the same call goes through.
+    await db()
+      .update(applications)
+      .set({ status: "offer_accepted" })
+      .where(eq(applications.id, draft.id));
+    const updated = await service.setJourneyStep(
+      owner,
+      draft.id,
+      "flight",
+      "complete",
+    );
+    expect(updated.journey.find((s) => s.stage === "flight")?.status).toBe(
+      "complete",
+    );
+  });
+
   it("lets the owner mark a stage complete", async () => {
+    // The tests in this file share one application and run in order, so put
+    // its status back afterwards.
+    const [before] = await db()
+      .select({ status: applications.status })
+      .from(applications)
+      .where(eq(applications.id, applicationId));
+    await db()
+      .update(applications)
+      .set({ status: "offer_accepted" })
+      .where(eq(applications.id, applicationId));
     const updated = await service.setJourneyStep(
       owner,
       applicationId,
@@ -318,6 +368,11 @@ describe("journey steps", () => {
     const visa = updated.journey.find((step) => step.stage === "visa");
     expect(visa?.status).toBe("complete");
     expect(visa?.completedAt).not.toBeNull();
+
+    await db()
+      .update(applications)
+      .set({ status: before.status })
+      .where(eq(applications.id, applicationId));
   });
 
   it("refuses a stranger", async () => {

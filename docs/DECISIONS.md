@@ -8,6 +8,27 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0083 — Visa, flight and arrival steps open once the offer is accepted
+
+**Status:** Accepted on the co-owner's instruction, 2026-12-17 ("visa, flight, and arrival steps should wait until an
+offer is accepted").
+
+**Context.** The signed-in audit (`docs/design/SIGNED_IN_AUDIT.md`) found the visa, flight and arrival actions on an
+application that was only submitted, or in review. They read as promises the platform had not made, and the flight step
+is a simulation.
+
+**Decided.** The applicant's own steps (visa, accommodation, flight, pre-departure, arrival, study) open when an
+application reaches `offer_accepted` and stay open through `payment_pending`, `confirmed` and `enrolled`. Before that
+the server refuses them with a conflict (`setJourneyStep`, rule in `src/server/domain/application-status.ts`), and the
+page shows a note in English and Arabic instead of buttons. An ended application (withdrawn, cancelled, rejected)
+refuses them too. All six steps are covered, not only the three named, because the others follow the visa.
+
+**Cost.** A family cannot pre-record a visa appointment or a flight before the offer. The new Arabic line awaits the
+native read. End-to-end tests no longer reach the flight demo (that needs a school and an administrator to accept an
+offer); the demo's "simulated" wording is covered by unit tests.
+
+---
+
 ## D-0082 — No review gate: the lead merges when a unit of work is finished
 
 **Status:** Accepted on the co-owner's instruction, 2026-12-15 (their own words: "I don't want a merge gate. I want

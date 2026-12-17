@@ -64,6 +64,10 @@ function useJourney() {
   return useContext(JourneyLocale);
 }
 import { cn } from "@/lib/cn";
+import {
+  APPLICANT_STAGES,
+  applicantStageIsOpen,
+} from "@/server/domain/application-status";
 
 export interface JourneyTimelineProps {
   application: ApplicationDetail;
@@ -73,14 +77,9 @@ export interface JourneyTimelineProps {
 }
 
 /** Stages the applicant completes; a school only reads them. */
-const APPLICANT_STAGES: ReadonlySet<JourneyStage> = new Set([
-  "visa",
-  "accommodation",
-  "flight",
-  "pre_departure",
-  "arrival",
-  "study",
-]);
+const APPLICANT_STAGES_SET: ReadonlySet<JourneyStage> = new Set(
+  APPLICANT_STAGES,
+);
 
 /**
  * The nine-stage journey attached to one application.
@@ -485,7 +484,7 @@ function StageBody({
   // school sees where the applicant has got to, not the applicant's buttons
   // (which once included "book" a flight and "Mark as studying").
   const { copy, locale } = useJourney();
-  if (viewerRole === "school" && APPLICANT_STAGES.has(step.stage)) {
+  if (viewerRole === "school" && APPLICANT_STAGES_SET.has(step.stage)) {
     return <p className="text-ink-muted text-sm">{copy.schoolReadOnly}</p>;
   }
 
@@ -493,7 +492,7 @@ function StageBody({
   // once an application is with the school. On a draft they are not open yet,
   // and the flight stage is a simulation: showing it beside the Submit button
   // made a practice screen look like part of applying (IMP-031).
-  if (application.status === "draft" && APPLICANT_STAGES.has(step.stage)) {
+  if (application.status === "draft" && APPLICANT_STAGES_SET.has(step.stage)) {
     return <p className="text-ink-muted text-sm">{copy.afterSubmit}</p>;
   }
 
@@ -503,9 +502,19 @@ function StageBody({
     (application.status === "withdrawn" ||
       application.status === "cancelled" ||
       application.status === "rejected") &&
-    APPLICANT_STAGES.has(step.stage)
+    APPLICANT_STAGES_SET.has(step.stage)
   ) {
     return <p className="text-ink-muted text-sm">{copy.ended}</p>;
+  }
+
+  // Visa, flight, arrival and the rest open once the offer is accepted (the
+  // server refuses them earlier too). The school's own read-only note, above,
+  // still shows to a school; this is the applicant's.
+  if (
+    APPLICANT_STAGES_SET.has(step.stage) &&
+    !applicantStageIsOpen(application.status)
+  ) {
+    return <p className="text-ink-muted text-sm">{copy.afterOffer}</p>;
   }
 
   switch (step.stage) {

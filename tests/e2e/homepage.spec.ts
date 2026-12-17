@@ -225,9 +225,13 @@ test.describe("public homepage", () => {
       page.getByText("تُفتح هذه الخطوة بعد إرسال طلبك.").first(),
     ).toBeVisible();
 
-    // Submit, and the simulated flight search says so in Arabic as well.
+    // Submit: the flight demo stays closed until the offer is accepted, and
+    // the note says so in Arabic as well.
     await page.getByRole("button", { name: "أرسل الطلب" }).click();
-    await expect(page.getByText("بحث رحلات تجريبي.")).toBeVisible();
+    await expect(
+      page.getByText("تُفتح هذه الخطوة بعد أن تقبل عرض المعهد.").first(),
+    ).toBeVisible();
+    await expect(page.getByText("بحث رحلات تجريبي.")).toHaveCount(0);
 
     // Then withdraw: withdrawing asks first.
     await page.getByRole("button", { name: "اسحب الطلب" }).click();

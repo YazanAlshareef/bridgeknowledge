@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   allowedTransitionsFrom,
+  applicantStageIsOpen,
+  APPLICANT_STAGES,
   canTransition,
   checkTransition,
   isTerminalStatus,
@@ -112,5 +114,30 @@ describe("checkTransition", () => {
     expect(checkTransition("submitted", "under_review", "school")).toEqual({
       ok: true,
     });
+  });
+});
+
+describe("when the applicant's own journey steps open", () => {
+  it("names the six steps from the visa on", () => {
+    expect([...APPLICANT_STAGES]).toEqual([
+      "visa",
+      "accommodation",
+      "flight",
+      "pre_departure",
+      "arrival",
+      "study",
+    ]);
+  });
+
+  it("opens them from an accepted offer, and not before", () => {
+    const open: ApplicationStatus[] = [
+      "offer_accepted",
+      "payment_pending",
+      "confirmed",
+      "enrolled",
+    ];
+    for (const status of APPLICATION_STATUSES) {
+      expect(applicantStageIsOpen(status), status).toBe(open.includes(status));
+    }
   });
 });
