@@ -4,7 +4,16 @@
 
 > **Status note, 2026-12-14.** Work since 6 Dec is in `docs/IMPROVEMENT_LOG.md` ("Cycle 2026-12-14") and
 > `docs/DECISIONS.md` D-0071 to D-0081. The ranked list of what is next is the backlog at the end of that cycle entry;
-> the sections below are older and may list done items. Model and merge rules: D-0081. Owner-only items are unchanged.
+> the sections below are older and may list done items. Model and merge rules: D-0081, relaxed by D-0082 (no review
+> gate). Owner-only items are unchanged.
+>
+> **Update, 2026-12-17.** Done since: compare wording (PR 109), flaky card-number test (PR 110), local public and
+> signed-in audits (PR 112, 113), ended applications refuse journey records (PR 114), `/account` redirect (PR 115).
+> **Open from the audits, need a product call or data:** visa, flight and arrival actions before an offer is accepted;
+> Arabic school names (the catalogue has no Arabic name field); signed-out `/visa` and `/support` render without a
+> redirect (confirm intended); no in-app dark-mode toggle. A `loading.tsx` is deliberately absent (ARCHITECTURE.md).
+> **CI note:** Docker Hub rate limits (429) on the `postgres:16-alpine` pull have failed the integration and e2e jobs;
+> fix is a Docker Hub login or an image mirror in the workflow (a CI settings change).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
