@@ -622,3 +622,9 @@ a local seeded database; then the items in the previous entry.
 - **Also:** no photo PR (only Hamilton, NZ lacks one, and Wikimedia search was overloaded). Docker Hub 429s failed CI on PR 115 until a real commit started a new run; the lasting fix is a Docker Hub login in the workflow.
 - **Lesson:** when a rule changes what a page shows, the e2e tests that drive that state (here a flight demo on a submitted application) need a way to reach the new state, or lose coverage. This change moved the demo's wording check to unit tests; a test helper that sets an application's status would restore the end-to-end check.
 - **Improvement:** add an e2e helper that moves an application to `offer_accepted`, then re-add the flight-demo e2e.
+
+## Cycle 2026-12-17 (15:23 UTC run): CI database image mirror
+
+- **Done (PR 117):** CI's two Postgres service containers now pull from Amazon's public mirror, not Docker Hub. All five jobs passed on the exact head, merged. Production check: `/account` answers 307 and `/api/v1/health` is ok (49 published), so PR 115 is live.
+- **Lesson:** a CI rate-limit fix can only be tested by CI itself; open it as a small PR on its own so a failure reverts cleanly.
+- **Improvement:** the e2e suite has no database access, so the offer-accepted helper needs a seeded fixture or a test-only API, not a direct status update. Backlog: pick one and restore the flight-demo e2e.

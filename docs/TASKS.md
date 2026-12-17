@@ -13,7 +13,8 @@
 > Arabic school names (the catalogue has no Arabic name field); signed-out `/visa` and `/support` render without a
 > redirect (confirm intended); no in-app dark-mode toggle. A `loading.tsx` is deliberately absent (ARCHITECTURE.md).
 > **CI note:** Docker Hub rate limits (429) on the `postgres:16-alpine` pull have failed the integration and e2e jobs;
-> fix is a Docker Hub login or an image mirror in the workflow (a CI settings change).
+> fix (PR 117, 2026-12-17) pulls the image from Amazon's public mirror (`public.ecr.aws/docker/library/postgres:16-alpine`);
+> CI passed on it. If 429s return, a Docker Hub login (secrets) is the fallback.
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
