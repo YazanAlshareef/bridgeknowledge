@@ -68,8 +68,10 @@ jobs:
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     timeout-minutes: 15
     services:
+      # Amazon's public mirror of the official Docker Hub image: Docker Hub rate-limited
+      # (429) the anonymous pull on shared runners. Same image, no login needed.
       postgres:
-        image: postgres:16-alpine
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -123,7 +125,8 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16-alpine
+        # Amazon public mirror of the official image (see the integration job).
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
