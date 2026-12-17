@@ -25,7 +25,7 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-test("a school sees a submitted application and moves it into review", async ({
+test("a school sees a submitted application and moves it into review and on to an offer", async ({
   page,
 }) => {
   // Three accounts, an administrator promotion and an approval: longer
@@ -208,4 +208,23 @@ test("a school sees a submitted application and moves it into review", async ({
   await expect(
     page.getByRole("button", { name: "Start review" }),
   ).not.toBeVisible();
+
+  // The school issues an offer. Until the student accepts it, the visa,
+  // flight and arrival steps stay closed (D-0083).
+  await page.getByRole("button", { name: "Issue offer" }).click();
+  await expect(
+    page.getByText(/waiting on the applicant to accept/i).first(),
+  ).toBeVisible();
+  await signOut(page);
+
+  // The student accepts, and only then does the flight step open.
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(studentEmail);
+  await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/dashboard/);
+  await page.goto(applicationUrl);
+  await expect(page.getByText(/simulated flight search/i)).toHaveCount(0);
+  await page.getByRole("button", { name: "Accept offer" }).click();
+  await expect(page.getByText(/simulated flight search/i)).toBeVisible();
 });

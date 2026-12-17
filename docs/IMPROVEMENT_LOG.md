@@ -628,3 +628,9 @@ a local seeded database; then the items in the previous entry.
 - **Done (PR 117):** CI's two Postgres service containers now pull from Amazon's public mirror, not Docker Hub. All five jobs passed on the exact head, merged. Production check: `/account` answers 307 and `/api/v1/health` is ok (49 published), so PR 115 is live.
 - **Lesson:** a CI rate-limit fix can only be tested by CI itself; open it as a small PR on its own so a failure reverts cleanly.
 - **Improvement:** the e2e suite has no database access, so the offer-accepted helper needs a seeded fixture or a test-only API, not a direct status update. Backlog: pick one and restore the flight-demo e2e.
+
+## Cycle 2026-12-17 (20:23 UTC run): end-to-end path to an accepted offer
+
+- **Done:** the school-dashboard e2e now carries on past "Start review": the school issues an offer, the student signs back in, the flight step is still closed, then "Accept offer" opens it. This restores the browser check of the simulated flight search that D-0083 had moved to unit tests. Passed locally (21s).
+- **Lesson:** the "needs a DB helper" idea was wrong; an existing e2e already drove the school and administrator accounts, so extending it cost 12 lines and no new fixture.
+- **Improvement:** before adding test infrastructure, grep the e2e folder for a spec that already reaches the state.
