@@ -20,3 +20,4 @@ data/catalogue/sources
 .claude/skills/react-best-practices
 .claude/agents/nextjs-architecture-expert.md
 .claude/agents/prompt-engineer.md
+tools/command-center

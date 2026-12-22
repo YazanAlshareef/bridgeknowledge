@@ -8,6 +8,24 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0084 — The agent command center is a standalone local tool, not part of the site
+
+**Status:** Accepted, 2026-12-22, on the co-owner's request for a central dashboard of the whole AI agent ecosystem.
+
+**Context.** The request covers Claude agents, skills, MCP servers and sessions. The site already has a Control Room
+(`/admin/agents`), but it shows the marketplace product's own agents behind admin auth and Postgres, and cannot see Claude
+sessions, connectors or scheduled runs. Those are reachable only from inside a Claude session.
+
+**Decided.** Build `tools/command-center/` as its own Next.js app with its own dependencies, excluded from the site's
+lint, typecheck, format and build. It reads real files and git through adapters, and reads session data only from
+validated snapshots a Claude session exports. Missing sources are shown as "not connected". It binds to 127.0.0.1 and has
+no sign-in. D-0010 is unchanged for the site. Details: `docs/COMMAND_CENTER.md`.
+
+**Costs.** A second `pnpm install` (`--ignore-workspace`). No live agent status until the session exporter and an
+executor exist. A separate admin address for the site (ADMIN_HOST.md) is a different thing and is not touched.
+
+---
+
 ## D-0083 — Visa, flight and arrival steps open once the offer is accepted
 
 **Status:** Accepted on the co-owner's instruction, 2026-12-17 ("visa, flight, and arrival steps should wait until an
