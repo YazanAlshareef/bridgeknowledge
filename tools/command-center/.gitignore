@@ -1,0 +1,5 @@
+.next
+node_modules
+data/local
+next-env.d.ts
+tsconfig.tsbuildinfo
